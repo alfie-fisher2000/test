@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Block">
+<meta name="theme-color" content="#0F1113">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Block — Powerbuilding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0F1113; --surface:#181B1F; --surface2:#1F2328; --line:#2A2F35;
+  --text:#E8E6DF; --dim:#9BA1A8; --faint:#6A7178;
+  --brass:#E0A83C; --brass-dim:#8A6A2A; --green:#6FBF8A; --red:#E06C5C;
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Barlow',-apple-system,system-ui,sans-serif;
+  padding-bottom:calc(74px + env(safe-area-inset-bottom));
+  min-height:100vh;
+}
+h1,h2,h3{font-family:'Barlow Condensed','Barlow',-apple-system,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+header{
+  padding:calc(14px + env(safe-area-inset-top)) 18px 12px;
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--line);
+  position:sticky;top:0;background:rgba(15,17,19,.94);backdrop-filter:blur(8px);z-index:20;
+}
+header h1{font-size:1.3rem;font-weight:700;line-height:1}
+header h1 span{color:var(--brass)}
+header h1 small{display:block;font-family:'Barlow';font-size:.6rem;letter-spacing:.1em;color:var(--faint);font-weight:500;text-transform:none;margin-top:2px}
+#btnEdit{
+  background:var(--surface);border:1px solid var(--line);color:var(--dim);
+  font-family:'Barlow Condensed';font-weight:600;font-size:.8rem;letter-spacing:.08em;
+  text-transform:uppercase;padding:7px 12px;border-radius:9px;
+}
+#btnEdit.on{background:var(--brass);border-color:var(--brass);color:#14100A}
+main{padding:14px 14px 20px;max-width:560px;margin:0 auto}
+.weekstrip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.weekstrip::-webkit-scrollbar{display:none}
+.wkbtn{
+  flex:0 0 auto;min-width:52px;padding:8px 10px;border-radius:10px;
+  background:var(--surface);border:1px solid var(--line);color:var(--dim);
+  font-family:'Barlow Condensed';font-weight:600;font-size:.95rem;text-align:center;
+}
+.wkbtn small{display:block;font-size:.62rem;letter-spacing:.08em;color:var(--faint);font-weight:500}
+.wkbtn.active{background:var(--brass);border-color:var(--brass);color:#14100A}
+.wkbtn.active small{color:#4A3A16}
+.daytabs{display:flex;gap:6px;margin-bottom:10px}
+.daybtn{
+  flex:1;padding:9px 2px;border-radius:10px;background:var(--surface);
+  border:1px solid var(--line);color:var(--dim);text-align:center;
+  font-family:'Barlow Condensed';font-weight:600;font-size:.92rem;
+}
+.daybtn small{display:block;font-size:.6rem;letter-spacing:.1em;color:var(--faint)}
+.daybtn.active{border-color:var(--brass);color:var(--brass)}
+.daybtn.done::after{content:"✓";color:var(--green);font-size:.7rem;display:block;line-height:.9}
+.toolrow{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.crunchbtn{
+  background:var(--surface);border:1px dashed var(--line);color:var(--dim);
+  padding:8px 12px;border-radius:9px;font:600 .8rem 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase;
+}
+.crunchbtn.on{border-color:var(--brass);color:var(--brass);border-style:solid}
+.note{
+  background:var(--surface);border-left:3px solid var(--brass);border-radius:0 10px 10px 0;
+  padding:10px 12px;font-size:.85rem;color:var(--dim);margin-bottom:14px;line-height:1.4;
+}
+.note.deload{border-left-color:var(--green)}
+.ex{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  margin-bottom:12px;overflow:hidden;
+}
+.ex.top{border-color:var(--brass-dim)}
+.exhead{padding:12px 14px 6px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.exname{font-size:1.05rem;font-weight:600;line-height:1.15}
+.exmeta{font-size:.75rem;color:var(--faint);margin-top:2px}
+.badge{
+  flex:0 0 auto;font-family:'Barlow Condensed';font-weight:700;font-size:.7rem;
+  letter-spacing:.12em;padding:3px 8px;border-radius:6px;text-transform:uppercase;
+}
+.badge.top{background:var(--brass);color:#14100A}
+.badge.legs{background:transparent;border:1px solid var(--brass-dim);color:var(--brass)}
+.badge.crunch{background:transparent;border:1px solid var(--line);color:var(--faint)}
+.suggest{
+  margin:0 14px 8px;padding:8px 10px;border-radius:9px;background:var(--surface2);
+  font-size:.8rem;color:var(--dim);border:1px dashed var(--brass-dim);
+}
+.suggest b{color:var(--brass);font-weight:600}
+.sets{padding:2px 14px 12px;display:grid;gap:6px}
+.setrow{display:grid;grid-template-columns:34px 1fr 1fr 52px 46px;gap:7px;align-items:center}
+.setrow.notop{grid-template-columns:34px 1fr 1fr 52px}
+.setlabel{font-family:'Barlow Condensed';font-weight:600;color:var(--faint);font-size:.85rem;text-align:center}
+.setlabel.ts{color:var(--brass)}
+.setrow input{
+  width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:9px;
+  color:var(--text);font:600 1rem 'Barlow';padding:10px 6px;text-align:center;
+  -moz-appearance:textfield;
+}
+.setrow input::-webkit-outer-spin-button,.setrow input::-webkit-inner-spin-button{-webkit-appearance:none}
+.setrow input:focus{outline:none;border-color:var(--brass)}
+.setrow input::placeholder{color:var(--faint);font-weight:400;font-size:.82rem}
+.setrow input.rpe{border-style:dashed;font-size:.9rem}
+.e1rm{font-family:'Barlow Condensed';font-weight:600;font-size:.85rem;color:var(--dim);text-align:right}
+.editbar{padding:8px 14px 12px;display:flex;flex-wrap:wrap;gap:8px;border-top:1px dashed var(--line)}
+.ebtn{
+  background:var(--surface2);border:1px solid var(--line);color:var(--dim);
+  padding:7px 11px;border-radius:8px;font:600 .78rem 'Barlow Condensed';
+  letter-spacing:.06em;text-transform:uppercase;
+}
+.ebtn.danger{color:var(--red)}
+.ebtn.gold{color:var(--brass)}
+.editfields{padding:8px 14px 4px;display:grid;gap:8px}
+.efrow{display:grid;grid-template-columns:80px 1fr;gap:8px;align-items:center}
+.efrow label{font-size:.72rem;color:var(--faint);text-transform:uppercase;letter-spacing:.08em}
+.efrow input[type=text]{
+  background:var(--surface2);border:1px solid var(--line);border-radius:8px;
+  color:var(--text);font:500 .95rem 'Barlow';padding:9px 10px;width:100%;
+}
+.efrow .mini{display:flex;gap:6px;align-items:center}
+.efrow .mini input{width:64px;text-align:center;background:var(--surface2);border:1px solid var(--line);border-radius:8px;color:var(--text);font:600 .95rem 'Barlow';padding:9px 4px}
+.efrow .mini span{color:var(--faint);font-size:.85rem}
+.togglerow{display:flex;gap:14px;padding:2px 0;flex-wrap:wrap}
+.togglerow label{font-size:.82rem;color:var(--dim);display:flex;gap:6px;align-items:center}
+.dayeditbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.addex{width:100%;padding:13px;border-radius:12px;border:1px dashed var(--brass-dim);background:none;color:var(--brass);font:600 .9rem 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.plift{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.plift h3{font-size:1rem;color:var(--text);margin-bottom:2px}
+.pdelta{font-size:.8rem;color:var(--dim);margin-bottom:10px}
+.pdelta b{color:var(--green)}
+.bars{display:flex;gap:5px;align-items:flex-end;height:72px}
+.barwrap{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%}
+.bar{width:100%;border-radius:4px 4px 0 0;background:var(--brass-dim);min-height:3px}
+.bar.hi{background:var(--brass)}
+.bar.dl{background:#3E5A4A}
+.barnum{font-size:.58rem;color:var(--faint);font-family:'Barlow Condensed'}
+.xblock{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:.78rem;color:var(--dim)}
+.xblock b{color:var(--brass)}
+.wtargets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.wt{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.wt .v{font-family:'Barlow Condensed';font-weight:700;font-size:1.3rem;color:var(--brass)}
+.wt .l{font-size:.62rem;color:var(--faint);letter-spacing:.08em;text-transform:uppercase}
+.wrow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.wrow .whead{display:flex;justify-content:space-between;font-family:'Barlow Condensed';font-weight:600;font-size:.95rem;margin-bottom:8px}
+.wavg{color:var(--brass)}
+.wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wdays input{
+  background:var(--surface2);border:1px solid var(--line);border-radius:8px;color:var(--text);
+  font:500 .82rem 'Barlow';padding:8px 2px;text-align:center;width:100%;-moz-appearance:textfield;
+}
+.wdays input::-webkit-inner-spin-button{-webkit-appearance:none}
+.wdays input:focus{outline:none;border-color:var(--brass)}
+.waction{font-size:.75rem;margin-top:8px;color:var(--dim)}
+.waction.add{color:var(--brass)} .waction.cut{color:var(--red)} .waction.ok{color:var(--green)}
+.dayletters{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px;padding:0 1px}
+.dayletters span{text-align:center;font-size:.6rem;color:var(--faint);letter-spacing:.05em}
+.blockcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.blockcard.active{border-color:var(--brass-dim)}
+.blockcard .bn{font-family:'Barlow Condensed';font-weight:700;font-size:1.05rem}
+.blockcard .bs{font-size:.72rem;color:var(--faint)}
+.blockcard .badge{cursor:default}
+.databtns{display:grid;gap:10px;margin-top:14px}
+.bigbtn{
+  padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);
+  color:var(--text);font:600 1rem 'Barlow';text-align:center;
+}
+.bigbtn.gold{color:var(--brass);border-color:var(--brass-dim)}
+.bigbtn.warn{color:var(--red);border-color:#4A2C28}
+.datanote{font-size:.78rem;color:var(--faint);line-height:1.5;margin-top:14px}
+nav{
+  position:fixed;bottom:0;left:0;right:0;display:flex;
+  background:rgba(15,17,19,.96);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:30;
+}
+nav button{
+  flex:1;padding:12px 0 10px;background:none;border:none;color:var(--faint);
+  font-family:'Barlow Condensed';font-weight:600;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;
+}
+nav button.active{color:var(--brass)}
+nav button .ico{display:block;font-size:1.1rem;margin-bottom:1px}
+.hidden{display:none}
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));
+  background:var(--surface2);border:1px solid var(--line);color:var(--text);
+  padding:9px 16px;border-radius:10px;font-size:.85rem;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;
+}
+.toast.show{opacity:1}
+.timerpill{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));
+  background:var(--brass);color:#14100A;font:700 1rem 'Barlow Condensed';letter-spacing:.06em;
+  padding:10px 20px;border-radius:999px;z-index:49;display:none;border:none;
+}
+.timerpill.show{display:block}
+.timerpill.done{background:var(--green)}
+.updatepill{
+  position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));
+  background:var(--surface2);border:1px solid var(--brass-dim);color:var(--brass);
+  font:600 .85rem 'Barlow';padding:10px 18px;border-radius:999px;z-index:55;display:none;
+}
+.updatepill.show{display:block}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:none}
+.sheetbg.open{display:block}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:61;transform:translateY(105%);
+  transition:transform .22s ease;background:var(--surface);border-top:1px solid var(--line);
+  border-radius:18px 18px 0 0;max-height:72vh;display:flex;flex-direction:column;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.sheet.open{transform:translateY(0)}
+.sheet h3{padding:16px 18px 8px;font-size:1.05rem;color:var(--brass)}
+.sheet .sub{padding:0 18px 10px;font-size:.78rem;color:var(--faint)}
+.sheetlist{overflow-y:auto;padding:0 12px 14px}
+.sheetitem{
+  width:100%;text-align:left;padding:13px 12px;border-radius:10px;background:none;
+  border:none;color:var(--text);font:500 .95rem 'Barlow';border-bottom:1px solid var(--line);
+}
+.sheetitem:last-child{border-bottom:none}
+.sheetitem.cur{color:var(--brass)}
+.sheetitem.cur::after{content:"  · current";font-size:.7rem;color:var(--faint)}
+.sheetitem.custom{color:var(--dim);font-style:italic}
+.sheetitem small{display:block;color:var(--faint);font-size:.72rem;font-style:normal}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hdrTitle">Block<small id="verBadge"></small></h1>
+  <button id="btnEdit">Edit plan</button>
+</header>
+
+<main>
+  <section id="view-log">
+    <div class="weekstrip" id="weekstrip"></div>
+    <div class="daytabs" id="daytabs"></div>
+    <div class="toolrow">
+      <button class="crunchbtn" id="btnCrunch">⚡ Crunch mode</button>
+      <button class="crunchbtn" id="btnTimer">⏱ Rest 3:30</button>
+    </div>
+    <div class="dayeditbar hidden" id="dayeditbar"></div>
+    <div class="note" id="weeknote"></div>
+    <div id="exlist"></div>
+    <button class="addex hidden" id="btnAddEx">+ Add exercise to this day</button>
+  </section>
+
+  <section id="view-progress" class="hidden"><div id="proglist"></div></section>
+
+  <section id="view-weight" class="hidden">
+    <div class="wtargets">
+      <div class="wt"><div class="v">3200</div><div class="l">kcal / day</div></div>
+      <div class="wt"><div class="v">170g</div><div class="l">protein</div></div>
+      <div class="wt"><div class="v">.25–.5</div><div class="l">kg / week</div></div>
+    </div>
+    <div class="dayletters"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+    <div id="weighlist"></div>
+  </section>
+
+  <section id="view-blocks" class="hidden">
+    <div id="blocklist"></div>
+    <div class="databtns">
+      <button class="bigbtn gold" id="btnNewBlock">Start a new block</button>
+      <button class="bigbtn" id="btnFinishBlock">Finish current block</button>
+      <button class="bigbtn" id="btnExport">Export backup (JSON)</button>
+      <button class="bigbtn" id="btnImport">Import backup</button>
+      <input type="file" id="fileImport" accept=".json" class="hidden">
+      <button class="bigbtn warn" id="btnReset">Erase current block's logs</button>
+    </div>
+    <p class="datanote">
+      Blocks are self-contained: plan, logs and test results live inside each one, so finishing a block
+      archives it intact and a new block starts clean while Progress keeps the cross-block trend.
+      Export weekly — the backup contains every block. Suggestions use RPE-adjusted 1RM:
+      log the RPE on top sets and the app computes the right weight for whatever reps this week's wave calls for.
+    </p>
+  </section>
+</main>
+
+<nav>
+  <button data-view="log" class="active"><span class="ico">▦</span>Log</button>
+  <button data-view="progress"><span class="ico">↗</span>Progress</button>
+  <button data-view="weight"><span class="ico">⚖</span>Weigh-in</button>
+  <button data-view="blocks"><span class="ico">⛃</span>Blocks</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<button class="timerpill" id="timerpill"></button>
+<button class="updatepill" id="updatepill">New version ready — tap to update</button>
+<div class="sheetbg" id="sheetbg"></div>
+<div class="sheet" id="sheet">
+  <h3 id="sheetTitle"></h3>
+  <div class="sub" id="sheetSub"></div>
+  <div class="sheetlist" id="sheetList"></div>
+</div>
+
+<script>
+"use strict";
+const APP_VERSION = "3.7.2";
+document.getElementById("verBadge").textContent = "v"+APP_VERSION;
+
+/* ================= exercise bank ================= */
+function ex(id,name,sets,repMin,repMax,opts={}){
+  return Object.assign({id,name,sets,repMin,repMax,top:false,legs:false,inc:2.5,track:false,slot:"other",crunch:"auto",rest:null},opts);
+}
+const BANK = {
+  "flat-press":{label:"Flat chest press",list:["Flat Barbell Bench Press","Flat DB Press (deep stretch) ★","Machine Chest Press","Smith Flat Press","Weighted Dips (chest lean) ★","Cambered Bar Bench ★","Paused Bench Press","Floor Press","Push-Up (weighted, deficit) ★"]},
+  "incline-press":{label:"Incline chest press",list:["High-Incline Smith Press","Incline Barbell Press","Incline DB Press (deep stretch) ★","Low-Incline DB Press ★","Incline Machine Press","Reverse-Grip Bench Press","Incline Push-Up (weighted)"]},
+  "chest-fly":{label:"Chest fly",list:["Pec Deck (deep stretch, 2s ecc.) ★","Cable Fly (low-to-high)","Cable Fly (high-to-low)","Seated Cable Fly ★","Flat DB Fly ★","Incline DB Fly ★","Single-Arm Cable Fly","Machine Fly (lengthened partials last set)"]},
+  "side-delt":{label:"Side delts",list:["Lateral Raise (rest-pause last set)","Cable Lateral Raise (behind back) ★","Cable Lateral Raise","Machine Lateral Raise","Lean-Away DB Lateral ★","Seated DB Lateral","Cross-Body Cable Lateral ★","Lu Raise","Upright Row (wide grip)"]},
+  "triceps":{label:"Triceps",list:["Overhead Cable Extension ★","EZ Skullcrusher (2s ecc.) ★","Overhead DB Extension ★","Behind-Head Cable Extension ★","Rope Tricep Pushdown","Bar Pushdown","JM Press","Cross-Body Cable Extension","Katana Extension ★","Close-Grip Bench Press","Dips (upright)"]},
+  "squat":{label:"Squat (barbell)",list:["Back Squat","Back Squat (deep, high-bar) ★","Front Squat ★","Safety Bar Squat","Box Squat","Smith Squat (feet forward)","Paused Squat ★","Tempo Squat (3s down)"]},
+  "quad-2nd":{label:"Quad builder",list:["Heel-Elevated DB / Goblet Squat (slow ecc.) ★","Hack Squat (deep) ★","Pendulum Squat ★","V-Squat Machine","Bulgarian Split Squat ★","Walking Lunge","Reverse Lunge (deficit) ★","Smith Squat (feet forward, heels up)","Front Foot Elevated Split Squat ★","Belt Squat","Leg Press (deep, close stance) ★","Cyclist Squat ★"]},
+  "quad-press":{label:"Leg press family",list:["Leg Press (feet low, 3s ecc.) ★","Leg Press (pump, controlled)","Leg Press (deep, lengthened partials) ★","Hack Squat (light)","Belt Squat","Single-Leg Leg Press","Horizontal Leg Press"]},
+  "quad-iso":{label:"Quad isolation",list:["Leg Extension (dropset last set)","Leg Extension (seat back reclined) ★","Sissy Squat ★","Reverse Nordic ★","Single-Leg Extension","Spanish Squat"]},
+  "calf":{label:"Calves",list:["Standing Calf Raise (straight knee) ★","Leg Press Calf Press ★","Smith Calf Raise ★","Single-Leg DB Calf Raise ★","Seated Calf Raise","Calf Raise (deficit, pause at stretch) ★","Donkey Calf Raise ★"]},
+  "hinge":{label:"Hip hinge",list:["Romanian Deadlift ★","Stiff-Leg Deadlift ★","DB Romanian Deadlift ★","Snatch-Grip RDL ★","Deficit RDL ★","Good Morning ★","Seated Good Morning","Single-Leg RDL","Hip-Hinge 45° Back Extension (loaded)","Cable Pull-Through"]},
+  "glute":{label:"Glutes",list:["Hip Thrust","Machine Hip Thrust","Barbell Glute Bridge","KAS Glute Bridge","B-Stance Hip Thrust","Single-Leg Hip Thrust","Cable Pull-Through","Deep Step-Up ★","Walking Lunge (long stride) ★","Smith Machine Hip Thrust"]},
+  "ham-curl":{label:"Hamstring curl",list:["Seated Leg Curl ★","Lying Leg Curl (rest-pause last set)","Seated Leg Curl (lean forward) ★","Standing Single-Leg Curl","Nordic Curl (assisted) ★","Swiss-Ball / Slider Curl","Razor Curl ★","Single-Leg Seated Curl ★"]},
+  "back-ext":{label:"Glute/ham extension",list:["Back Extension (glute focus)","45° Hyper (ham focus) ★","Reverse Hyper","GHD Back Extension","Back Extension (rounded upper, glute bias)"]},
+  "vert-pull":{label:"Vertical pull",list:["Weighted Pull-Up / Lat Pulldown","Lat Pulldown (full stretch at top) ★","Chin-Up","Neutral-Grip Pulldown ★","Single-Arm Pulldown (cross-body) ★","Wide-Grip Lat Pulldown","Kneeling Cable Pulldown","Machine Pullover ★","Straight-Arm Pulldown ★","Behind-Neck Pulldown (light)"]},
+  "row":{label:"Row",list:["Chest-Supported Row","Chest-Supported Row (full protraction) ★","Barbell Row","Pendlay Row","Seated Cable Row ★","T-Bar Row","Single-Arm DB Row ★","Machine Row","Meadows Row","Seal Row","Single-Arm Cable Row (long stretch) ★"]},
+  "sh-press":{label:"Shoulder press",list:["Seated DB Shoulder Press ★","Machine Shoulder Press","Barbell Overhead Press","Smith Shoulder Press","Arnold Press ★","Standing DB Press","Z Press","Landmine Press"]},
+  "rear-delt":{label:"Rear delts",list:["Face Pull (rear delts)","Reverse Pec Deck","Rear-Delt Cable Fly (cross-body) ★","Bent-Over DB Fly","Chest-Supported Rear Fly ★","Rope Face Pull (high)","Cable Rear Delt Row"]},
+  "biceps":{label:"Biceps",list:["Incline DB Curl (full stretch) ★","Bayesian Cable Curl ★","Preacher / Machine Curl (dropset last set) ★","EZ Bar Curl","Barbell Curl","Hammer Curl","Cable Curl","Spider Curl","Face-Away Cable Curl ★","Concentration Curl","Drag Curl","Reverse Curl (brachioradialis)"]},
+  "abs":{label:"Abs",list:["Hanging Leg Raise / Cable Crunch","Cable Crunch (full stretch at top) ★","Hanging Leg Raise","Ab Wheel Rollout ★","Machine Crunch","Decline Sit-Up","Garhammer Raise","Long-Lever Plank","Weighted Decline Crunch ★"]},
+  "other":{label:"Other / custom",list:[]},
+};
+
+/* ================= default block (Block Two: strength + size) ================= */
+const DEFAULT_PLAN = { days: [
+  { id:"d1", key:"MON", name:"Bench Heavy · Chest + Back", ex:[
+    ex("bench","Flat Barbell Bench Press",4,3,4,{top:true,track:true,inc:2.5,slot:"flat-press"}),
+    ex("pullup","Weighted Pull-Up / Lat Pulldown",4,6,8,{track:true,slot:"vert-pull",rest:150}),
+    ex("inclinedb","Incline DB Press (deep stretch)",3,8,10,{slot:"incline-press"}),
+    ex("csrow","Chest-Supported Row",3,8,10,{slot:"row"}),
+    ex("seatfly","Seated Cable Fly",3,12,15,{slot:"chest-fly"}),
+    ex("facepull","Face Pull (rear delts)",3,15,20,{slot:"rear-delt"}),
+  ]},
+  { id:"d2", key:"WED", name:"Squat Heavy · Quads", ex:[
+    ex("squat","Back Squat",4,3,4,{top:true,legs:true,track:true,inc:5,slot:"squat"}),
+    ex("legpress","Leg Press (feet low, 3s ecc.)",3,8,10,{legs:true,slot:"quad-press"}),
+    ex("bss","Bulgarian Split Squat",3,8,10,{legs:true,slot:"quad-2nd"}),
+    ex("legext","Leg Extension (dropset last set)",3,12,15,{legs:true,slot:"quad-iso"}),
+    ex("standcalf","Standing Calf Raise (straight knee)",4,10,12,{slot:"calf"}),
+    ex("abs","Hanging Leg Raise / Cable Crunch",3,10,15,{slot:"abs"}),
+  ]},
+  { id:"d3", key:"THU", name:"Bench Volume · Shoulders · Arms", ex:[
+    ex("pausebench","Paused Bench Press (−15% of Mon top)",4,5,5,{track:true,slot:"flat-press",rest:150}),
+    ex("dbpress","Seated DB Shoulder Press",3,8,10,{slot:"sh-press"}),
+    ex("latraise","Lateral Raise (rest-pause last set)",3,12,15,{slot:"side-delt"}),
+    ex("skull","EZ Skullcrusher (2s ecc.)",3,10,12,{slot:"triceps"}),
+    ex("ohcable","Overhead Cable Extension",3,12,15,{slot:"triceps"}),
+    ex("bayesian","Bayesian Cable Curl",3,10,12,{slot:"biceps"}),
+  ]},
+  { id:"d4", key:"SAT", name:"RDL Heavy · Squat Volume · Posterior", ex:[
+    ex("rdl","Romanian Deadlift",3,3,4,{top:true,legs:true,track:true,inc:5,slot:"hinge"}),
+    ex("pausesquat","Paused Squat (−20% of Wed top)",3,4,4,{legs:true,slot:"squat",rest:150}),
+    ex("hipthrust","Hip Thrust",4,8,10,{legs:true,track:true,inc:5,slot:"glute",rest:120}),
+    ex("seatedcurl","Seated Leg Curl (lean forward)",3,10,12,{legs:true,slot:"ham-curl"}),
+    ex("backext","Back Extension (glute focus)",3,12,15,{legs:true,slot:"back-ext"}),
+    ex("seatcalf","Seated Calf Raise",4,12,15,{slot:"calf"}),
+  ]},
+  { id:"d5", key:"SUN+", name:"Bonus · Chest + Leg Pump + Arms", ex:[
+    ex("machpress","Machine Chest Press (2s ecc.)",3,10,12,{slot:"flat-press"}),
+    ex("legpresspump","Leg Press (pump, controlled)",3,10,12,{legs:true,slot:"quad-press"}),
+    ex("lyingcurl","Lying Leg Curl (rest-pause last set)",3,12,15,{legs:true,slot:"ham-curl"}),
+    ex("preacher","Preacher / Machine Curl (dropset last set)",3,12,15,{slot:"biceps"}),
+    ex("hammer","Hammer Curl",3,10,12,{slot:"biceps"}),
+    ex("pushdown","Rope Tricep Pushdown",3,12,15,{slot:"triceps"}),
+    ex("abs2","Ab Wheel Rollout",3,8,12,{slot:"abs"}),
+  ]},
+]};
+/* The wave: per-week prescription for top-set lifts. The suggestion engine reads this. */
+const DEFAULT_WAVE = {
+  1:{reps:4, rpe:7,   bo:"3×4 at −10%"},
+  2:{reps:4, rpe:8,   bo:"3×4 at −10%"},
+  3:{reps:3, rpe:8,   bo:"3×3 at −10%"},
+  4:{reps:3, rpe:9,   bo:"3×3 at −10%"},
+  5:{deload:true},
+  6:{reps:2, rpe:8.5, bo:"3×3 at −12%"},
+  7:{reps:1, rpe:9,   bo:"3×2 at −10%"},
+  8:{test:true, reps:1, rpe:9.5},
+};
+const DEFAULT_NOTES = {
+  1:"STRENGTH + SIZE, wave 1. Top-set lifts: one top set of 4 @ RPE 7, back-offs 3×4 at −10%. Start around 88% of your last test single. Paused variants run off that week's heavy top set. Sunday is BONUS — skip guilt-free.",
+  2:"Top set of 4 @ RPE 8. Log the RPE — suggestions are computed from it. Rest 3–4 min on top sets. Intensity techniques ON for accessories.",
+  3:"Switch to a top set of 3 @ RPE 8, back-offs 3×3 at −10%. The suggestion box knows — it's already converted your 4s into a triple weight.",
+  4:"Heaviest triples of the block — top set of 3 @ RPE 9. Don't grind back-offs. Accessories: slow eccentrics, double progression.",
+  5:"DELOAD — suggestions drop automatically. Easy sets, RPE 6 max, no dropsets or rest-pause. The singles ahead are built this week.",
+  6:"Wave 2 — top set of 2 @ RPE 8.5, back-offs 3×3 at −12%. Heavier than your week 4 triples.",
+  7:"Work to ONE heavy single @ RPE 9, then back-offs 3×2 at −10%. Groove the opener for test week.",
+  8:"TEST WEEK — work to a MAX single @ RPE 9.5 on Bench (Mon), Squat (Wed), RDL (Sat). Nothing else heavy. Finishing the block captures these as the seed for the next one.",
+};
+
+/* ================= plan templates (multi-user library) =================
+   Any plan suits anyone — pick by training days and emphasis. */
+const HYPER_WAVE = {
+  1:{reps:8, rpe:7,   bo:"2×8 at −10%"},
+  2:{reps:8, rpe:8,   bo:"2×8 at −10%"},
+  3:{reps:6, rpe:8,   bo:"2×6 at −10%"},
+  4:{reps:6, rpe:9,   bo:"2×6 at −10%"},
+  5:{deload:true},
+  6:{reps:5, rpe:8,   bo:"2×5 at −10%"},
+  7:{reps:5, rpe:9,   bo:"2×5 at −10%"},
+  8:{reps:5, rpe:9.5, bo:"light back-offs"},
+};
+const HYPER_NOTES = {
+  1:"Wave 1 — main lifts: one top set of 8 @ RPE 7, back-offs at −10%. Log the RPE on top sets; the app computes next week's weight. Slow 2–3s eccentrics on machines.",
+  2:"Top set of 8 @ RPE 8. Intensity techniques ON (dropsets / rest-pause on flagged final sets).",
+  3:"Switch to a top set of 6 @ RPE 8 — the suggestion box has already converted your 8s.",
+  4:"Heaviest 6s of the wave @ RPE 9. Accessories: push double progression.",
+  5:"DELOAD — everything easy, RPE 6 max, no intensity techniques.",
+  6:"Wave 2 — top set of 5 @ RPE 8, heavier than your week 4 sixes.",
+  7:"Top set of 5 @ RPE 9. Beat the wave 1 logbook on accessories.",
+  8:"Final week — heaviest 5s of the block @ RPE 9.5. Log your 5RMs; they seed the next block.",
+};
+const STR_NOTES = {
+  1:"Wave 1 — top-set lifts: one top set of 4 @ RPE 7, back-offs at −10%. Log the RPE; suggestions are computed from it. Rest 3–4 min on top sets.",
+  2:"Top set of 4 @ RPE 8. Intensity techniques ON for accessories.",
+  3:"Switch to a top set of 3 @ RPE 8 — the suggestion box has already converted your fours.",
+  4:"Heaviest triples @ RPE 9. Don't grind back-offs.",
+  5:"DELOAD — easy sets, RPE 6 max. The heavy work ahead is built this week.",
+  6:"Wave 2 — top set of 2 @ RPE 8.5, back-offs at −12%.",
+  7:"Work to ONE heavy single @ RPE 9, then back-offs. Groove the opener.",
+  8:"TEST WEEK — work to a MAX single @ RPE 9.5 on the top-set lifts. Finishing the block captures the maxes.",
+};
+const BEG_NOTES = {
+  1:"Learning week — pick weights you could do 3 more reps with. Form first; the numbers come on their own.",
+  2:"Same weights, better reps. Aim to finish each set 2-3 reps from failure.",
+  3:"If you hit the top of the rep range on all sets last week, add 2.5kg — the suggestion box tracks this for you.",
+  4:"Keep the double progression rolling. Sets should feel hard by the last 2 reps, never grinding.",
+  5:"EASY WEEK — same movements, lighter weights, stop well short of hard. Recovery makes the muscle.",
+  6:"Back to progression. You should be beating your week 3-4 numbers now.",
+  7:"Push every set to 1-2 reps from failure. Log everything.",
+  8:"Final week — beat the logbook wherever you can, then start a fresh block (your plan carries over).",
+};
+/* Rebuild wave — comes after a max-single peak: climb back up the rep range, finish on a heavy triple */
+const REBUILD_WAVE = {
+  1:{reps:6, rpe:7, bo:"3×6 at −10%"},
+  2:{reps:6, rpe:8, bo:"3×6 at −10%"},
+  3:{reps:5, rpe:8, bo:"3×5 at −10%"},
+  4:{reps:5, rpe:9, bo:"3×5 at −10%"},
+  5:{deload:true},
+  6:{reps:4, rpe:8, bo:"3×4 at −10%"},
+  7:{reps:3, rpe:9, bo:"3×3 at −10%"},
+  8:{test:true, reps:3, rpe:9, bo:"2×3 at −15%"},
+};
+const REBUILD_NOTES = {
+  1:"REBUILD, wave 1. Top sets of 6 @ RPE 7 (about 77% of your max) — it should feel easy, that's the point. Back-offs 3×6 at −10%. Four core days carry the block; Sunday is an optional pump day, skip it guilt-free. Missed a week? Repeat it rather than skipping ahead. Stay in a pain-free range on every movement — Swap is one tap if something grumbles.",
+  2:"Top set of 6 @ RPE 8. Log the RPE — suggestions are computed from it. Rest 3–4 min on top sets. Intensity techniques ON for accessories.",
+  3:"Top set of 5 @ RPE 8, back-offs 3×5. The suggestion box has already converted your sixes into a five-rep weight.",
+  4:"Heaviest fives of the wave — top set of 5 @ RPE 9. Don't grind the back-offs.",
+  5:"DELOAD — suggestions drop automatically. Easy sets, RPE 6 max, no dropsets or rest-pause. The heavy work ahead is built this week.",
+  6:"Wave 2 — top set of 4 @ RPE 8, back-offs 3×4. Heavier than your week 4 fives.",
+  7:"Top set of 3 @ RPE 9, back-offs 3×3. Beat the logbook on accessories without chasing them.",
+  8:"FINAL WEEK — work to a heavy TRIPLE @ RPE 9 on bench (Mon), squat (Wed) and RDL (Sat). Keep accessories light. Finishing the block captures these as the seed for the next one.",
+};
+const FBM_NOTES = {
+  1:"Learn the machines. Set the seat and pads so each movement feels smooth, and note the settings down. Pick weights where the last 2 reps feel hard but clean (about 2 reps from failure). Lower slowly, 2–3 seconds, on every rep. Missed a session? Just carry on — repeat the week rather than skipping ahead.",
+  2:"Same exercises. Beat last week by a rep or two, or add a little weight — the suggestion box shows what to aim for.",
+  3:"If you hit the top of the rep range on every set, the box will tell you to add weight and drop back to the bottom of the range.",
+  4:"Push the last set of each exercise to about 1 rep from failure. Stay in control — never grind or jerk the weight.",
+  5:"EASY WEEK — same movements at about 70% of your weights, stop well short of hard. Recovery is where the muscle actually gets built.",
+  6:"Back to progression. You should be beating your week 3–4 numbers now.",
+  7:"Hardest week of the block. Take the last set of each exercise to 0–1 reps from failure — machines are the safe place to do it. Log everything.",
+  8:"Final week — beat the logbook wherever you can. Then start a fresh block: your plan carries over and your best weights are filled in for you.",
+};
+const TEMPLATES = [
+  { id:"fb3", title:"Full Body — 3 days", tag:"Balanced · strength + size", desc:"Mon/Wed/Fri. One heavy lift per day, everything trained 3x/week. Best for busy schedules and newer lifters.",
+    wave:"str", plan:{days:[
+    { id:"f1", key:"MON", name:"Full Body · Squat focus", ex:[
+      ex("sq","Back Squat",4,3,4,{top:true,legs:true,track:true,inc:5,slot:"squat"}),
+      ex("dbp","Flat DB Press (deep stretch)",3,8,10,{slot:"flat-press"}),
+      ex("row","Chest-Supported Row",3,8,10,{slot:"row"}),
+      ex("slc","Seated Leg Curl",3,10,12,{legs:true,slot:"ham-curl"}),
+      ex("lr","Lateral Raise",3,12,15,{slot:"side-delt"}),
+      ex("ab","Hanging Leg Raise / Cable Crunch",3,10,15,{slot:"abs"}),
+    ]},
+    { id:"f2", key:"WED", name:"Full Body · Bench focus", ex:[
+      ex("bp","Flat Barbell Bench Press",4,3,4,{top:true,track:true,inc:2.5,slot:"flat-press"}),
+      ex("lp","Leg Press (feet low, 3s ecc.)",3,10,12,{legs:true,slot:"quad-press"}),
+      ex("pd","Lat Pulldown (full stretch at top)",4,8,10,{track:true,slot:"vert-pull"}),
+      ex("bss","Bulgarian Split Squat",3,8,10,{legs:true,slot:"quad-2nd"}),
+      ex("fp","Face Pull (rear delts)",3,15,20,{slot:"rear-delt"}),
+      ex("cu","EZ Bar Curl",3,10,12,{slot:"biceps"}),
+    ]},
+    { id:"f3", key:"FRI", name:"Full Body · Hinge focus", ex:[
+      ex("rdl","Romanian Deadlift",3,3,4,{top:true,legs:true,track:true,inc:5,slot:"hinge"}),
+      ex("idb","Incline DB Press (deep stretch)",3,8,10,{slot:"incline-press"}),
+      ex("scr","Seated Cable Row",3,10,12,{slot:"row"}),
+      ex("le","Leg Extension",3,12,15,{legs:true,slot:"quad-iso"}),
+      ex("oce","Overhead Cable Extension",3,12,15,{slot:"triceps"}),
+      ex("cf","Standing Calf Raise (straight knee)",3,10,12,{slot:"calf"}),
+    ]},
+  ]}},
+  { id:"ul4", title:"Upper / Lower — 4 days", tag:"Balanced · strength + size", desc:"Mon/Tue/Thu/Fri. Everything 2x/week with four heavy top-set lifts. The most reliable 4-day structure there is.",
+    wave:"str", plan:{days:[
+    { id:"u1", key:"MON", name:"Upper · Bench heavy", ex:[
+      ex("bp","Flat Barbell Bench Press",4,3,4,{top:true,track:true,inc:2.5,slot:"flat-press"}),
+      ex("row","Chest-Supported Row",4,8,10,{slot:"row"}),
+      ex("idb","Incline DB Press (deep stretch)",3,8,10,{slot:"incline-press"}),
+      ex("lr","Lateral Raise",3,12,15,{slot:"side-delt"}),
+      ex("sk","EZ Skullcrusher (2s ecc.)",3,10,12,{slot:"triceps"}),
+      ex("cu","EZ Bar Curl",3,10,12,{slot:"biceps"}),
+    ]},
+    { id:"l1", key:"TUE", name:"Lower · Squat heavy", ex:[
+      ex("sq","Back Squat",4,3,4,{top:true,legs:true,track:true,inc:5,slot:"squat"}),
+      ex("lp","Leg Press (feet low, 3s ecc.)",3,10,12,{legs:true,slot:"quad-press"}),
+      ex("slc","Seated Leg Curl",3,12,15,{legs:true,slot:"ham-curl"}),
+      ex("cf","Standing Calf Raise (straight knee)",4,10,12,{slot:"calf"}),
+      ex("ab","Hanging Leg Raise / Cable Crunch",3,10,15,{slot:"abs"}),
+    ]},
+    { id:"u2", key:"THU", name:"Upper · Press heavy", ex:[
+      ex("ohp","Barbell Overhead Press",4,3,4,{top:true,track:true,inc:2.5,slot:"sh-press"}),
+      ex("pu","Weighted Pull-Up / Lat Pulldown",4,6,10,{track:true,slot:"vert-pull"}),
+      ex("mcp","Machine Chest Press (2s ecc.)",3,10,12,{slot:"flat-press"}),
+      ex("rpd","Reverse Pec Deck",3,15,20,{slot:"rear-delt"}),
+      ex("pd2","Rope Tricep Pushdown",3,12,15,{slot:"triceps"}),
+      ex("hc","Hammer Curl",3,10,12,{slot:"biceps"}),
+    ]},
+    { id:"l2", key:"FRI", name:"Lower · Hinge heavy", ex:[
+      ex("rdl","Romanian Deadlift",3,3,4,{top:true,legs:true,track:true,inc:5,slot:"hinge"}),
+      ex("hs","Heel-Elevated DB / Goblet Squat (slow ecc.)",3,8,12,{legs:true,slot:"quad-2nd"}),
+      ex("ht","Hip Thrust",3,8,10,{legs:true,track:true,inc:5,slot:"glute"}),
+      ex("le","Leg Extension",3,12,15,{legs:true,slot:"quad-iso"}),
+      ex("scf","Seated Calf Raise",4,12,15,{slot:"calf"}),
+    ]},
+  ]}},
+  { id:"gl4", title:"Glute & Lower Focus — 4 days", tag:"Lower-body emphasis · most picked by women", desc:"Mon/Tue/Thu/Sat. Glutes and legs 3x/week with heavy hip thrusts and squats, upper body maintained 2x.",
+    wave:"hyp", plan:{days:[
+    { id:"g1", key:"MON", name:"Glutes · Hip Thrust heavy", ex:[
+      ex("ht","Hip Thrust",4,6,8,{top:true,legs:true,track:true,inc:5,slot:"glute"}),
+      ex("rdl","Romanian Deadlift",3,8,10,{legs:true,track:true,inc:5,slot:"hinge"}),
+      ex("be","Back Extension (glute focus)",3,12,15,{legs:true,slot:"back-ext"}),
+      ex("slc","Seated Leg Curl",3,12,15,{legs:true,slot:"ham-curl"}),
+      ex("wl","Walking Lunge (long stride)",3,10,12,{legs:true,slot:"glute"}),
+      ex("cf","Standing Calf Raise (straight knee)",3,10,12,{slot:"calf"}),
+    ]},
+    { id:"g2", key:"TUE", name:"Upper · Push + Pull", ex:[
+      ex("bp","Flat Barbell Bench Press",3,6,8,{top:true,track:true,inc:2.5,slot:"flat-press"}),
+      ex("pd","Lat Pulldown (full stretch at top)",4,8,10,{track:true,slot:"vert-pull"}),
+      ex("sp","Seated DB Shoulder Press",3,8,10,{slot:"sh-press"}),
+      ex("row","Seated Cable Row",3,10,12,{slot:"row"}),
+      ex("lr","Lateral Raise",3,12,15,{slot:"side-delt"}),
+      ex("cu","Cable Curl",3,10,12,{slot:"biceps"}),
+    ]},
+    { id:"g3", key:"THU", name:"Legs · Squat heavy", ex:[
+      ex("sq","Back Squat",4,6,8,{top:true,legs:true,track:true,inc:5,slot:"squat"}),
+      ex("bss","Bulgarian Split Squat",3,8,10,{legs:true,slot:"quad-2nd"}),
+      ex("lp","Leg Press (feet low, 3s ecc.)",3,10,12,{legs:true,slot:"quad-press"}),
+      ex("le","Leg Extension",3,12,15,{legs:true,slot:"quad-iso"}),
+      ex("ab","Hanging Leg Raise / Cable Crunch",3,10,15,{slot:"abs"}),
+    ]},
+    { id:"g4", key:"SAT", name:"Glutes · Pump + Upper touch", ex:[
+      ex("kas","KAS Glute Bridge",3,10,12,{legs:true,slot:"glute"}),
+      ex("su","Deep Step-Up",3,8,10,{legs:true,slot:"glute"}),
+      ex("lc2","Lying Leg Curl (rest-pause last set)",3,12,15,{legs:true,slot:"ham-curl"}),
+      ex("fp","Face Pull (rear delts)",3,15,20,{slot:"rear-delt"}),
+      ex("lr2","Cable Lateral Raise",3,15,20,{slot:"side-delt"}),
+      ex("scf","Seated Calf Raise",3,12,15,{slot:"calf"}),
+    ]},
+  ]}},
+  { id:"pb5", title:"Powerbuilding — 5 days", tag:"Strength + size · heavy barbell focus", desc:"Mon/Wed/Thu/Sat/Sun. Bench & squat twice weekly with paused variants, max singles in week 8, full hypertrophy accessories. Sunday is a skippable bonus day.",
+    wave:"str", plan:"DEFAULT" },
+  { id:"bb5", title:"Classic Bodybuilding — 5 days", tag:"Hypertrophy · body-part split", desc:"Mon–Fri. Chest / back / legs / shoulders / arms — each muscle gets one big focused session. The classic physique split.",
+    wave:"hyp", plan:{days:[
+    { id:"b1", key:"MON", name:"Chest", ex:[
+      ex("bp","Flat Barbell Bench Press",4,6,8,{top:true,track:true,inc:2.5,slot:"flat-press"}),
+      ex("idb","Incline DB Press (deep stretch)",3,8,10,{slot:"incline-press"}),
+      ex("pdk","Pec Deck (deep stretch, 2s ecc.)",3,12,15,{slot:"chest-fly"}),
+      ex("cfl","Cable Fly (low-to-high)",3,12,15,{slot:"chest-fly"}),
+      ex("dip","Weighted Dips (chest lean)",3,8,12,{slot:"flat-press"}),
+    ]},
+    { id:"b2", key:"TUE", name:"Back", ex:[
+      ex("pu","Weighted Pull-Up / Lat Pulldown",4,6,8,{top:true,track:true,inc:2.5,slot:"vert-pull"}),
+      ex("br","Barbell Row",4,8,10,{slot:"row"}),
+      ex("scr","Seated Cable Row",3,10,12,{slot:"row"}),
+      ex("sap","Straight-Arm Pulldown",3,12,15,{slot:"vert-pull"}),
+      ex("fp","Face Pull (rear delts)",3,15,20,{slot:"rear-delt"}),
+    ]},
+    { id:"b3", key:"WED", name:"Legs", ex:[
+      ex("sq","Back Squat",4,6,8,{top:true,legs:true,track:true,inc:5,slot:"squat"}),
+      ex("lp","Leg Press (feet low, 3s ecc.)",3,10,12,{legs:true,slot:"quad-press"}),
+      ex("rdl","Romanian Deadlift",3,8,10,{legs:true,track:true,inc:5,slot:"hinge"}),
+      ex("le","Leg Extension (dropset last set)",3,12,15,{legs:true,slot:"quad-iso"}),
+      ex("slc","Seated Leg Curl",3,12,15,{legs:true,slot:"ham-curl"}),
+      ex("cf","Standing Calf Raise (straight knee)",4,10,12,{slot:"calf"}),
+    ]},
+    { id:"b4", key:"THU", name:"Shoulders", ex:[
+      ex("ohp","Barbell Overhead Press",4,6,8,{top:true,track:true,inc:2.5,slot:"sh-press"}),
+      ex("lr","Lateral Raise (rest-pause last set)",4,12,15,{slot:"side-delt"}),
+      ex("clr","Cable Lateral Raise (behind back)",3,15,20,{slot:"side-delt"}),
+      ex("rpd","Reverse Pec Deck",3,15,20,{slot:"rear-delt"}),
+      ex("ab","Hanging Leg Raise / Cable Crunch",3,10,15,{slot:"abs"}),
+    ]},
+    { id:"b5", key:"FRI", name:"Arms", ex:[
+      ex("cu","EZ Bar Curl",3,10,12,{slot:"biceps"}),
+      ex("pr","Preacher / Machine Curl (dropset last set)",3,12,15,{slot:"biceps"}),
+      ex("hc","Hammer Curl",3,10,12,{slot:"biceps"}),
+      ex("sk","EZ Skullcrusher (2s ecc.)",3,10,12,{slot:"triceps"}),
+      ex("oce","Overhead Cable Extension",3,12,15,{slot:"triceps"}),
+      ex("pd2","Rope Tricep Pushdown",3,12,15,{slot:"triceps"}),
+      ex("ab2","Ab Wheel Rollout",3,8,12,{slot:"abs"}),
+    ]},
+  ]}},
+  { id:"ppl6", title:"Push Pull Legs — 6 days", tag:"Hypertrophy · high frequency", desc:"Mon–Sat, everything 2x/week. The most popular high-volume split — needs good recovery and a surplus.",
+    wave:"hyp", plan:{days:[
+    { id:"p1", key:"MON", name:"Push 1", ex:[
+      ex("bp","Flat Barbell Bench Press",4,6,8,{top:true,track:true,inc:2.5,slot:"flat-press"}),
+      ex("sp","Seated DB Shoulder Press",3,8,10,{slot:"sh-press"}),
+      ex("idb","Incline DB Press (deep stretch)",3,8,10,{slot:"incline-press"}),
+      ex("lr","Lateral Raise (rest-pause last set)",3,12,15,{slot:"side-delt"}),
+      ex("sk","EZ Skullcrusher (2s ecc.)",3,10,12,{slot:"triceps"}),
+    ]},
+    { id:"pl1", key:"TUE", name:"Pull 1", ex:[
+      ex("pu","Weighted Pull-Up / Lat Pulldown",4,6,8,{top:true,track:true,inc:2.5,slot:"vert-pull"}),
+      ex("row","Chest-Supported Row",4,8,10,{slot:"row"}),
+      ex("fp","Face Pull (rear delts)",3,15,20,{slot:"rear-delt"}),
+      ex("cu","EZ Bar Curl",3,10,12,{slot:"biceps"}),
+      ex("hc","Hammer Curl",3,10,12,{slot:"biceps"}),
+    ]},
+    { id:"lg1", key:"WED", name:"Legs 1 · Squat", ex:[
+      ex("sq","Back Squat",4,6,8,{top:true,legs:true,track:true,inc:5,slot:"squat"}),
+      ex("lp","Leg Press (feet low, 3s ecc.)",3,10,12,{legs:true,slot:"quad-press"}),
+      ex("slc","Seated Leg Curl",3,12,15,{legs:true,slot:"ham-curl"}),
+      ex("le","Leg Extension",3,12,15,{legs:true,slot:"quad-iso"}),
+      ex("cf","Standing Calf Raise (straight knee)",4,10,12,{slot:"calf"}),
+    ]},
+    { id:"p2", key:"THU", name:"Push 2", ex:[
+      ex("mcp","Machine Chest Press (2s ecc.)",4,8,10,{slot:"flat-press"}),
+      ex("his","High-Incline Smith Press",3,8,10,{slot:"incline-press"}),
+      ex("cfl","Cable Fly (low-to-high)",3,12,15,{slot:"chest-fly"}),
+      ex("clr","Cable Lateral Raise",3,15,20,{slot:"side-delt"}),
+      ex("oce","Overhead Cable Extension",3,12,15,{slot:"triceps"}),
+    ]},
+    { id:"pl2", key:"FRI", name:"Pull 2", ex:[
+      ex("pd","Lat Pulldown (full stretch at top)",4,8,10,{track:true,slot:"vert-pull"}),
+      ex("scr","Seated Cable Row",3,10,12,{slot:"row"}),
+      ex("rpd","Reverse Pec Deck",3,15,20,{slot:"rear-delt"}),
+      ex("bc","Bayesian Cable Curl",3,10,12,{slot:"biceps"}),
+      ex("pr","Preacher / Machine Curl (dropset last set)",3,12,15,{slot:"biceps"}),
+    ]},
+    { id:"lg2", key:"SAT", name:"Legs 2 · Hinge", ex:[
+      ex("rdl","Romanian Deadlift",3,6,8,{top:true,legs:true,track:true,inc:5,slot:"hinge"}),
+      ex("ht","Hip Thrust",3,8,10,{legs:true,track:true,inc:5,slot:"glute"}),
+      ex("bss","Bulgarian Split Squat",3,8,10,{legs:true,slot:"quad-2nd"}),
+      ex("lc2","Lying Leg Curl (rest-pause last set)",3,12,15,{legs:true,slot:"ham-curl"}),
+      ex("scf","Seated Calf Raise",4,12,15,{slot:"calf"}),
+      ex("ab","Hanging Leg Raise / Cable Crunch",3,10,15,{slot:"abs"}),
+    ]},
+  ]}},
+  { id:"bg3", title:"Beginner Machines — 3 days", tag:"New to the gym · simple & safe", desc:"Mon/Wed/Fri, machine-led full body. No barbells, no RPE maths — just hit the rep range, add weight when the app says so.",
+    wave:"hyp", notesKey:"beg", plan:{days:[
+    { id:"m1", key:"MON", name:"Full Body A", ex:[
+      ex("lp1","Leg Press (feet low, 3s ecc.)",3,10,12,{legs:true,track:true,slot:"quad-press"}),
+      ex("mcp","Machine Chest Press",3,10,12,{track:true,slot:"flat-press"}),
+      ex("pd1","Lat Pulldown (full stretch at top)",3,10,12,{track:true,slot:"vert-pull"}),
+      ex("slc","Seated Leg Curl",3,12,15,{legs:true,slot:"ham-curl"}),
+      ex("ab1","Machine Crunch",3,12,15,{slot:"abs"}),
+    ]},
+    { id:"m2", key:"WED", name:"Full Body B", ex:[
+      ex("msp","Machine Shoulder Press",3,10,12,{track:true,slot:"sh-press"}),
+      ex("scr","Seated Cable Row",3,10,12,{slot:"row"}),
+      ex("le","Leg Extension",3,12,15,{legs:true,slot:"quad-iso"}),
+      ex("cf","Standing Calf Raise (straight knee)",3,12,15,{slot:"calf"}),
+      ex("cu","Cable Curl",3,12,15,{slot:"biceps"}),
+    ]},
+    { id:"m3", key:"FRI", name:"Full Body C", ex:[
+      ex("lp3","Leg Press (pump, controlled)",3,10,12,{legs:true,slot:"quad-press"}),
+      ex("pdk","Pec Deck (deep stretch, 2s ecc.)",3,12,15,{slot:"chest-fly"}),
+      ex("pd3","Neutral-Grip Pulldown",3,10,12,{slot:"vert-pull"}),
+      ex("be","Back Extension (glute focus)",3,12,15,{legs:true,slot:"back-ext"}),
+      ex("pds","Rope Tricep Pushdown",3,12,15,{slot:"triceps"}),
+    ]},
+  ]}},
+  { id:"st4", title:"Pure Strength — 4 days", tag:"Strength first · short sessions", desc:"Mon/Wed/Fri/Sat. One heavy barbell lift per day with paused back-up work, minimal accessories. For chasing numbers, not pump.",
+    wave:"str", plan:{days:[
+    { id:"s1", key:"MON", name:"Squat", ex:[
+      ex("sq","Back Squat",4,3,4,{top:true,legs:true,track:true,inc:5,slot:"squat"}),
+      ex("psq","Paused Squat (−20% of top)",3,4,4,{legs:true,slot:"squat",rest:150}),
+      ex("lp","Leg Press (feet low, 3s ecc.)",3,8,10,{legs:true,slot:"quad-press"}),
+      ex("ab","Hanging Leg Raise / Cable Crunch",3,10,15,{slot:"abs"}),
+    ]},
+    { id:"s2", key:"WED", name:"Bench", ex:[
+      ex("bp","Flat Barbell Bench Press",4,3,4,{top:true,track:true,inc:2.5,slot:"flat-press"}),
+      ex("pbp","Paused Bench Press (−15% of top)",3,5,5,{slot:"flat-press",rest:150}),
+      ex("row","Chest-Supported Row",4,8,10,{slot:"row"}),
+      ex("fp","Face Pull (rear delts)",3,15,20,{slot:"rear-delt"}),
+    ]},
+    { id:"s3", key:"FRI", name:"Hinge", ex:[
+      ex("rdl","Romanian Deadlift",3,3,4,{top:true,legs:true,track:true,inc:5,slot:"hinge"}),
+      ex("gm","Good Morning",3,6,8,{legs:true,slot:"hinge",rest:150}),
+      ex("pu","Weighted Pull-Up / Lat Pulldown",4,6,8,{track:true,slot:"vert-pull"}),
+      ex("be","Back Extension (glute focus)",3,12,15,{legs:true,slot:"back-ext"}),
+    ]},
+    { id:"s4", key:"SAT", name:"Press", ex:[
+      ex("ohp","Barbell Overhead Press",4,3,4,{top:true,track:true,inc:2.5,slot:"sh-press"}),
+      ex("cgb","Close-Grip Bench Press",3,6,8,{slot:"triceps",rest:150}),
+      ex("pd","Lat Pulldown (full stretch at top)",3,8,10,{slot:"vert-pull"}),
+      ex("lr","Lateral Raise",3,12,15,{slot:"side-delt"}),
+      ex("cu","EZ Bar Curl",3,10,12,{slot:"biceps"}),
+    ]},
+  ]}},
+  { id:"gl5", title:"Glute Focus — 5 days", tag:"Lower-body emphasis · most picked by women", desc:"Mon/Tue/Wed/Fri/Sat. Glutes 3x/week with a heavy hip-thrust day, a squat day, and a pump day; upper body kept strong on two days.",
+    wave:"hyp", plan:{days:[
+    { id:"q1", key:"MON", name:"Glutes · Heavy", ex:[
+      ex("ht","Hip Thrust",4,6,8,{top:true,legs:true,track:true,inc:5,slot:"glute"}),
+      ex("rdl","Romanian Deadlift",3,8,10,{legs:true,track:true,inc:5,slot:"hinge"}),
+      ex("be","Back Extension (glute focus)",3,12,15,{legs:true,slot:"back-ext"}),
+      ex("slc","Seated Leg Curl",3,12,15,{legs:true,slot:"ham-curl"}),
+      ex("cf","Standing Calf Raise (straight knee)",3,10,12,{slot:"calf"}),
+    ]},
+    { id:"q2", key:"TUE", name:"Upper · Push", ex:[
+      ex("bp","Flat Barbell Bench Press",3,6,8,{top:true,track:true,inc:2.5,slot:"flat-press"}),
+      ex("sp","Seated DB Shoulder Press",3,8,10,{slot:"sh-press"}),
+      ex("cfl","Cable Fly (low-to-high)",3,12,15,{slot:"chest-fly"}),
+      ex("lr","Lateral Raise",3,12,15,{slot:"side-delt"}),
+      ex("pds","Rope Tricep Pushdown",3,12,15,{slot:"triceps"}),
+    ]},
+    { id:"q3", key:"WED", name:"Legs · Squat", ex:[
+      ex("sq","Back Squat",4,6,8,{top:true,legs:true,track:true,inc:5,slot:"squat"}),
+      ex("bss","Bulgarian Split Squat",3,8,10,{legs:true,slot:"quad-2nd"}),
+      ex("lp","Leg Press (feet low, 3s ecc.)",3,10,12,{legs:true,slot:"quad-press"}),
+      ex("le","Leg Extension",3,12,15,{legs:true,slot:"quad-iso"}),
+      ex("ab","Hanging Leg Raise / Cable Crunch",3,10,15,{slot:"abs"}),
+    ]},
+    { id:"q4", key:"FRI", name:"Upper · Pull", ex:[
+      ex("pd","Lat Pulldown (full stretch at top)",4,8,10,{track:true,slot:"vert-pull"}),
+      ex("scr","Seated Cable Row",3,10,12,{slot:"row"}),
+      ex("rpd","Reverse Pec Deck",3,15,20,{slot:"rear-delt"}),
+      ex("cu","Cable Curl",3,10,12,{slot:"biceps"}),
+      ex("fp","Face Pull (rear delts)",3,15,20,{slot:"rear-delt"}),
+    ]},
+    { id:"q5", key:"SAT", name:"Glutes · Pump", ex:[
+      ex("kas","KAS Glute Bridge",3,10,12,{legs:true,slot:"glute"}),
+      ex("wl","Walking Lunge (long stride)",3,10,12,{legs:true,slot:"glute"}),
+      ex("su","Deep Step-Up",3,8,10,{legs:true,slot:"glute"}),
+      ex("lc2","Lying Leg Curl (rest-pause last set)",3,12,15,{legs:true,slot:"ham-curl"}),
+      ex("scf","Seated Calf Raise",3,12,15,{slot:"calf"}),
+    ]},
+  ]}},
+  { id:"arn6", title:"Arnold Split — 6 days", tag:"Hypertrophy · classic pairings", desc:"Mon–Sat: chest & back, shoulders & arms, legs — twice through. Old-school pairings, everything 2x/week, big sessions.",
+    wave:"hyp", plan:{days:[
+    { id:"a1", key:"MON", name:"Chest & Back 1", ex:[
+      ex("bp","Flat Barbell Bench Press",4,6,8,{top:true,track:true,inc:2.5,slot:"flat-press"}),
+      ex("br","Barbell Row",4,8,10,{slot:"row"}),
+      ex("idb","Incline DB Press (deep stretch)",3,8,10,{slot:"incline-press"}),
+      ex("pd","Lat Pulldown (full stretch at top)",3,8,10,{track:true,slot:"vert-pull"}),
+      ex("pdk","Pec Deck (deep stretch, 2s ecc.)",3,12,15,{slot:"chest-fly"}),
+    ]},
+    { id:"a2", key:"TUE", name:"Shoulders & Arms 1", ex:[
+      ex("ohp","Barbell Overhead Press",4,6,8,{top:true,track:true,inc:2.5,slot:"sh-press"}),
+      ex("lr","Lateral Raise (rest-pause last set)",3,12,15,{slot:"side-delt"}),
+      ex("cu","EZ Bar Curl",3,10,12,{slot:"biceps"}),
+      ex("sk","EZ Skullcrusher (2s ecc.)",3,10,12,{slot:"triceps"}),
+      ex("rpd","Reverse Pec Deck",3,15,20,{slot:"rear-delt"}),
+      ex("hc","Hammer Curl",3,10,12,{slot:"biceps"}),
+    ]},
+    { id:"a3", key:"WED", name:"Legs 1", ex:[
+      ex("sq","Back Squat",4,6,8,{top:true,legs:true,track:true,inc:5,slot:"squat"}),
+      ex("lp","Leg Press (feet low, 3s ecc.)",3,10,12,{legs:true,slot:"quad-press"}),
+      ex("slc","Seated Leg Curl",3,12,15,{legs:true,slot:"ham-curl"}),
+      ex("le","Leg Extension",3,12,15,{legs:true,slot:"quad-iso"}),
+      ex("cf","Standing Calf Raise (straight knee)",4,10,12,{slot:"calf"}),
+    ]},
+    { id:"a4", key:"THU", name:"Chest & Back 2", ex:[
+      ex("dip","Weighted Dips (chest lean)",3,8,12,{slot:"flat-press"}),
+      ex("csr","Chest-Supported Row",4,8,10,{slot:"row"}),
+      ex("lidb","Low-Incline DB Press",3,8,10,{slot:"incline-press"}),
+      ex("sap","Straight-Arm Pulldown",3,12,15,{slot:"vert-pull"}),
+      ex("cfh","Cable Fly (high-to-low)",3,12,15,{slot:"chest-fly"}),
+    ]},
+    { id:"a5", key:"FRI", name:"Shoulders & Arms 2", ex:[
+      ex("sp","Seated DB Shoulder Press",3,8,10,{slot:"sh-press"}),
+      ex("clr","Cable Lateral Raise (behind back)",3,15,20,{slot:"side-delt"}),
+      ex("pr","Preacher / Machine Curl (dropset last set)",3,12,15,{slot:"biceps"}),
+      ex("oce","Overhead Cable Extension",3,12,15,{slot:"triceps"}),
+      ex("bc","Bayesian Cable Curl",3,10,12,{slot:"biceps"}),
+      ex("pds","Rope Tricep Pushdown",3,12,15,{slot:"triceps"}),
+    ]},
+    { id:"a6", key:"SAT", name:"Legs 2", ex:[
+      ex("rdl","Romanian Deadlift",3,6,8,{top:true,legs:true,track:true,inc:5,slot:"hinge"}),
+      ex("ht","Hip Thrust",3,8,10,{legs:true,track:true,inc:5,slot:"glute"}),
+      ex("bss","Bulgarian Split Squat",3,8,10,{legs:true,slot:"quad-2nd"}),
+      ex("lc2","Lying Leg Curl (rest-pause last set)",3,12,15,{legs:true,slot:"ham-curl"}),
+      ex("scf","Seated Calf Raise",4,12,15,{slot:"calf"}),
+      ex("ab","Ab Wheel Rollout",3,8,12,{slot:"abs"}),
+    ]},
+  ]}},
+  { id:"pb4", title:"Rebuild Powerbuilding — 4 days + bonus", tag:"Strength + size · rebuild after a peak", desc:"Mon/Wed/Thu/Sat + optional Sun. Bench, squat and RDL lead their days; paused bench and squat add volume. Rebuild wave: 6s → 5s → deload → 4s → heavy triple. Four core days carry everything essential — Sunday is a skippable pump day.",
+    wave:"rebuild", notesKey:"rebuild", plan:{days:[
+    { id:"r1", key:"MON", name:"Upper A · Bench Heavy", ex:[
+      ex("bench","Flat Barbell Bench Press",4,4,6,{top:true,track:true,inc:2.5,slot:"flat-press"}),
+      ex("pulldown","Neutral-Grip Pulldown",3,8,10,{slot:"vert-pull"}),
+      ex("inclinedb","Incline DB Press (deep stretch)",3,8,10,{slot:"incline-press"}),
+      ex("cablerow","Seated Cable Row",3,10,12,{slot:"row"}),
+      ex("latraise","Lateral Raise (rest-pause last set)",3,12,15,{slot:"side-delt"}),
+      ex("ohcable","Overhead Cable Extension",3,12,15,{slot:"triceps"}),
+    ]},
+    { id:"r2", key:"WED", name:"Lower A · Squat Heavy", ex:[
+      ex("squat","Back Squat",4,4,6,{top:true,legs:true,track:true,inc:5,slot:"squat"}),
+      ex("legpress","Leg Press (feet low, 3s ecc.)",3,8,10,{legs:true,slot:"quad-press"}),
+      ex("bss","Bulgarian Split Squat",3,8,10,{legs:true,slot:"quad-2nd"}),
+      ex("legext","Leg Extension (dropset last set)",3,12,15,{legs:true,slot:"quad-iso"}),
+      ex("standcalf","Standing Calf Raise (straight knee)",4,10,12,{slot:"calf"}),
+    ]},
+    { id:"r3", key:"THU", name:"Upper B · Bench Volume", ex:[
+      ex("pausebench","Paused Bench Press (RPE 8)",4,5,5,{track:true,slot:"flat-press",rest:150}),
+      ex("landmine","Landmine Press",3,8,10,{slot:"sh-press"}),
+      ex("csrow","Chest-Supported Row",3,8,10,{slot:"row"}),
+      ex("rpd","Reverse Pec Deck",3,15,20,{slot:"rear-delt"}),
+      ex("bayesian","Bayesian Cable Curl",3,10,12,{slot:"biceps"}),
+      ex("skull","EZ Skullcrusher (2s ecc.)",3,10,12,{slot:"triceps"}),
+    ]},
+    { id:"r4", key:"SAT", name:"Lower B · RDL Heavy", ex:[
+      ex("rdl","Romanian Deadlift",4,5,6,{top:true,legs:true,track:true,inc:5,slot:"hinge"}),
+      ex("pausesquat","Paused Squat (RPE 7)",3,4,5,{legs:true,slot:"squat",rest:150}),
+      ex("hipthrust","Hip Thrust",4,8,10,{legs:true,track:true,inc:5,slot:"glute",rest:120}),
+      ex("seatedcurl","Seated Leg Curl (lean forward)",3,10,12,{legs:true,slot:"ham-curl"}),
+      ex("seatcalf","Seated Calf Raise",3,12,15,{slot:"calf"}),
+    ]},
+    { id:"r5", key:"SUN+", name:"Optional · Pump Day", optional:true, ex:[
+      ex("seatfly","Seated Cable Fly",3,12,15,{slot:"chest-fly"}),
+      ex("clr","Cable Lateral Raise (behind back)",3,15,20,{slot:"side-delt"}),
+      ex("legpresspump","Leg Press (pump, controlled)",3,10,12,{legs:true,slot:"quad-press"}),
+      ex("preacher","Preacher / Machine Curl (dropset last set)",3,12,15,{slot:"biceps"}),
+      ex("pushdown","Rope Tricep Pushdown",3,12,15,{slot:"triceps"}),
+      ex("cabcrunch","Cable Crunch (full stretch at top)",3,10,15,{slot:"abs"}),
+    ]},
+  ]}},
+  { id:"fbm4", title:"Full Body Machines & Dumbbells — 4 days", tag:"Balanced full body · machines + dumbbells", desc:"Mon/Wed/Fri/Sun. Machine chest presses only, no barbell squats, dumbbells and machines for shoulders. Every muscle trained about twice a week in sessions of 6 exercises. No RPE maths — just hit the rep range and add weight.",
+    wave:"hyp", notesKey:"fbm", plan:{days:[
+    { id:"w1", key:"MON", name:"Full Body A · Legs + Push", ex:[
+      ex("lp","Leg Press (feet low, 3s ecc.)",3,8,12,{legs:true,slot:"quad-press"}),
+      ex("mcp","Machine Chest Press",3,8,12,{slot:"flat-press"}),
+      ex("pd","Lat Pulldown (full stretch at top)",3,8,12,{slot:"vert-pull"}),
+      ex("slc","Seated Leg Curl",3,10,12,{legs:true,slot:"ham-curl"}),
+      ex("msp","Machine Shoulder Press",3,8,12,{slot:"sh-press"}),
+      ex("cabc2","Cable Crunch (full stretch at top)",3,10,15,{slot:"abs"}),
+    ]},
+    { id:"w2", key:"WED", name:"Full Body B · Glutes + Pull", ex:[
+      ex("ht","Hip Thrust",4,8,12,{legs:true,slot:"glute",rest:120}),
+      ex("mrow","Machine Row",3,8,12,{slot:"row"}),
+      ex("dbrdl","DB Romanian Deadlift",3,8,12,{legs:true,slot:"hinge"}),
+      ex("sdl","Seated DB Lateral",3,12,15,{slot:"side-delt"}),
+      ex("rpd","Rope Tricep Pushdown",3,12,15,{slot:"triceps"}),
+      ex("cc","Cable Curl",3,10,12,{slot:"biceps"}),
+    ]},
+    { id:"w3", key:"FRI", name:"Full Body C · Quads + Shoulders", ex:[
+      ex("hs","Hack Squat (deep)",3,8,12,{legs:true,slot:"quad-2nd"}),
+      ex("imp","Incline Machine Press",3,8,12,{slot:"incline-press"}),
+      ex("npd","Neutral-Grip Pulldown",3,8,12,{slot:"vert-pull"}),
+      ex("dbsp","Seated DB Shoulder Press",3,8,12,{slot:"sh-press"}),
+      ex("le","Leg Extension (seat back reclined)",3,12,15,{legs:true,slot:"quad-iso"}),
+      ex("scf","Seated Calf Raise",3,12,15,{slot:"calf"}),
+    ]},
+    { id:"w4", key:"SUN", name:"Full Body D · Legs + Upper", ex:[
+      ex("gs","Heel-Elevated DB / Goblet Squat (slow ecc.)",3,8,12,{legs:true,slot:"quad-2nd"}),
+      ex("pdk","Pec Deck (deep stretch, 2s ecc.)",3,12,15,{slot:"chest-fly"}),
+      ex("csr","Chest-Supported Row",3,8,12,{slot:"row"}),
+      ex("slcl","Seated Leg Curl (lean forward)",3,10,12,{legs:true,slot:"ham-curl"}),
+      ex("mlr","Machine Lateral Raise",3,12,15,{slot:"side-delt"}),
+      ex("cabc","Cable Crunch (full stretch at top)",3,10,15,{slot:"abs"}),
+    ]},
+  ]}},
+];
+function templateContent(t){
+  const plan = t.plan==="DEFAULT" ? DEFAULT_PLAN : t.plan;
+  const wv = t.wave==="str" ? DEFAULT_WAVE : t.wave==="rebuild" ? REBUILD_WAVE : HYPER_WAVE;
+  const notes = t.plan==="DEFAULT" ? DEFAULT_NOTES
+    : t.notesKey==="beg" ? BEG_NOTES
+    : t.notesKey==="rebuild" ? REBUILD_NOTES
+    : t.notesKey==="fbm" ? FBM_NOTES
+    : (t.wave==="str" ? STR_NOTES : HYPER_NOTES);
+  return {plan, wave:wv, notes};
+}
+/* picker lists templates in day-count order */
+TEMPLATES.sort((a,b)=>{
+  const d=t=>parseInt(t.title.match(/(\d) day/)[1]);
+  return d(a)-d(b);
+});
+function templateSheet(title, includeCarry, cb){
+  const items=[];
+  if(includeCarry) items.push({label:"Carry over current plan", small:"Same exercises and wave, fresh logs", fn:()=>cb(null)});
+  TEMPLATES.forEach(t=>items.push({label:t.title, small:t.tag+" — "+t.desc, fn:()=>cb(t)}));
+  openSheet(title, "Any plan suits anyone — pick by training days and emphasis. Everything stays editable after.", items);
+}
+
+const N_WEEKS = 8, N_DIET_WEEKS = 12;
+
+/* ================= storage ================= */
+const store = {
+  hasWS: typeof window.storage !== "undefined",
+  async get(k){
+    if(this.hasWS){ try{ const r = await window.storage.get(k); return r ? JSON.parse(r.value) : null; }catch(e){ return null; } }
+    try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; }
+  },
+  async set(k,v){
+    const s = JSON.stringify(v);
+    if(this.hasWS){ try{ await window.storage.set(k,s); return; }catch(e){} }
+    try{ localStorage.setItem(k,s); }catch(e){}
+  },
+};
+
+function newBlock(name, plan, wave, notes, seed){
+  return { id:"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,5), name,
+    createdAt:Date.now(), status:"active",
+    plan: JSON.parse(JSON.stringify(plan)),
+    wave: JSON.parse(JSON.stringify(wave)),
+    notes: notes?JSON.parse(JSON.stringify(notes)):{},
+    log:{}, crunch:{}, testResults:null, seed:seed||null, ui:null };
+}
+
+let state = null;
+let curWeek = 1, curDay = 0, editMode = false, saveTimer = null;
+
+function blk(){ return state.blocks[state.activeBlockId]; }
+function wave(wk){ return (blk().wave && blk().wave[wk]) || {}; }
+function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(()=>store.set("pb:v3", state), 500); }
+function fmt(n){ return Math.round(n*10)/10; }
+function round25(n){ return Math.round(n/2.5)*2.5; }
+function uid(){ return "x"+Math.random().toString(36).slice(2,9); }
+/* Plain Epley for display/comparison; RPE-adjusted for suggestions */
+function epley(w,r){ return (w>0 && r>0) ? w*(1+r/30) : 0; }
+function e1rmRPE(w,r,rpe){
+  if(!(w>0 && r>0)) return 0;
+  const rir = (rpe>=5 && rpe<=10) ? (10-rpe) : 0;
+  return w*(1+(r+rir)/30);
+}
+function weightFor(e1, reps, rpe){
+  const rir = Math.max(0, 10-rpe);
+  return e1/(1+(reps+rir)/30);
+}
+
+/* ================= migration from v1/v2 keys ================= */
+async function migrate(){
+  state = { ver:3, activeBlockId:null, blocks:{}, weights:{} };
+  const old2 = await store.get("pb:v2");       // Block One lineage
+  const oldB2 = await store.get("pb:block2");  // Block Two lineage
+  if(old2 && old2.plan){
+    const b = newBlock("Block One", old2.plan, DEFAULT_WAVE, {});
+    b.status="archived"; b.log = old2.log||{};
+    state.blocks[b.id]=b;
+    if(old2.weights) state.weights = old2.weights;
+  }
+  if(oldB2 && oldB2.plan){
+    const b = newBlock("Block Two", oldB2.plan, DEFAULT_WAVE, DEFAULT_NOTES);
+    b.log = oldB2.log||{};
+    state.blocks[b.id]=b; state.activeBlockId=b.id;
+    if(oldB2.weights){
+      for(const wk in oldB2.weights){
+        state.weights[wk] = state.weights[wk] || ["","","","","","",""];
+        oldB2.weights[wk].forEach((v,i)=>{ if(v!=="") state.weights[wk][i]=v; });
+      }
+    }
+  }
+  if(!state.activeBlockId){
+    const b = newBlock("Block One", DEFAULT_PLAN, DEFAULT_WAVE, DEFAULT_NOTES);
+    state.blocks[b.id]=b; state.activeBlockId=b.id;
+    state._fresh = true;
+  }
+}
+function hydratePlan(plan){
+  const defaults = {};
+  DEFAULT_PLAN.days.forEach(d=>d.ex.forEach(e=>{ defaults[e.id]=e; }));
+  const nameToSlot = {};
+  Object.keys(BANK).forEach(k=>BANK[k].list.forEach(n=>{ nameToSlot[n.replace(" ★","")]=k; }));
+  plan.days.forEach(d=>d.ex.forEach(e=>{
+    if(e.slot===undefined || e.slot===null){
+      if(defaults[e.id]) e.slot = defaults[e.id].slot;
+      else if(nameToSlot[e.name]) e.slot = nameToSlot[e.name];
+      else e.slot = "other";
+    }
+    if(e.inc===undefined) e.inc = defaults[e.id] ? defaults[e.id].inc : 2.5;
+    if(e.track===undefined) e.track = defaults[e.id] ? defaults[e.id].track : false;
+    if(e.top===undefined) e.top=false;
+    if(e.legs===undefined) e.legs=false;
+    if(e.crunch===undefined) e.crunch="auto";
+    if(e.rest===undefined) e.rest=null;
+    if(!e.names || !e.names.length) e.names=[{from:1,name:e.name}];
+  }));
+}
+
+/* ================= history & suggestions ================= */
+function getSets(wk,exId,n){
+  const b = blk();
+  b.log[wk] = b.log[wk] || {};
+  let s = b.log[wk][exId];
+  if(!s){ s = Array.from({length:n},()=>({w:"",r:"",rpe:""})); b.log[wk][exId]=s; }
+  while(s.length<n) s.push({w:"",r:"",rpe:""});
+  return s;
+}
+function lastLogged(exId, beforeWeek, b, exdef){
+  b = b||blk();
+  const ref = exdef ? moveAt(exdef, beforeWeek) : null;
+  for(let wk=beforeWeek-1; wk>=1; wk--){
+    if(exdef && moveAt(exdef, wk)!==ref) continue; /* different movement held this slot then */
+    const s = b.log[wk] && b.log[wk][exId];
+    if(s && s.some(x=>x.w!=="" && x.r!=="")) return {week:wk, sets:s};
+  }
+  return null;
+}
+function dayHasData(wk, day){
+  const b = blk();
+  return day.ex.some(e=>{
+    const s = b.log[wk] && b.log[wk][e.id];
+    return s && s.some(x=>x.w!=="" && x.r!=="");
+  });
+}
+/* Wave-aware suggestion engine */
+function waveSuggestion(exdef, wk, e1, basis){
+  const wv = wave(wk);
+  if(wv.deload) return {w:round25(e1*0.65), why:`deload — easy 5s · ${basis}`};
+  if(wv.test && !(wv.reps>1)) return {w:round25(e1*0.9), why:`opener for the max attempt · ${basis}`};
+  if(!wv.reps) return null;
+  const target = round25(weightFor(e1, wv.reps, wv.rpe));
+  return {w:target, why:`for ${wv.reps} @ RPE ${wv.rpe} · ${basis}${wv.bo?` · back-offs ${wv.bo}`:""}`};
+}
+/* no history in this block yet → fall back on the previous block's results (set when a block is started) */
+function seedSuggest(exdef, wk){
+  const sd = blk().seed; if(!sd) return null;
+  const nm = nameAt(exdef, wk);
+  if(exdef.top){
+    const e1 = sd.e1 && sd.e1[nm];
+    if(!(e1>0)) return null;
+    return waveSuggestion(exdef, wk, e1, `seeded from ${sd.from}: est 1RM ${fmt(e1)}`);
+  }
+  const a = sd.acc && sd.acc[nm];
+  if(!(a>0)) return null;
+  const wv = wave(wk);
+  const w = (wv.deload||wv.test) ? round25(a*0.7) : a;
+  return {w, why:`last used in ${sd.from}: ${a}kg — start here and judge by feel`};
+}
+function suggestFor(exdef, wk){
+  const last = lastLogged(exdef.id, wk, null, exdef);
+  const L = last ? last.sets.filter(s=>s.w!=="" && s.r!=="") : [];
+  if(!last || !L.length) return seedSuggest(exdef, wk);
+  const wv = wave(wk);
+
+  if(exdef.top){
+    /* basis: RPE-adjusted e1RM from the last top set (set 0 preferred) */
+    const ts = last.sets[0].w!=="" ? last.sets[0] : L[0];
+    const w = parseFloat(ts.w), r = parseFloat(ts.r);
+    let rpe = parseFloat(ts.rpe);
+    const lastWv = wave(last.week);
+    if(isNaN(rpe)) rpe = lastWv.rpe || 8;      /* assume they hit that week's target */
+    const e1 = e1rmRPE(w,r,rpe);
+    if(!(e1>0)) return null;
+    const basis = `est 1RM ${fmt(e1)} from wk ${last.week} (${w}×${r}${!isNaN(parseFloat(ts.rpe))?" @ RPE "+ts.rpe:""})`;
+    return waveSuggestion(exdef, wk, e1, basis);
+  }
+  /* accessories: double progression, deload-aware */
+  const maxed = L.every(s=>parseFloat(s.r)>=exdef.repMax);
+  const topW = Math.max(...L.map(s=>parseFloat(s.w)||0));
+  if(wv.deload) return {w:round25(topW*0.7), why:"deload — light and easy"};
+  if(wv.test)   return {w:round25(topW*0.7), why:"test week — stay light"};
+  if(maxed) return {w:round25(topW+2.5), why:`hit ${exdef.repMax}s across the board wk ${last.week} → add weight, back to ${exdef.repMin}s`};
+  return {w:topW, why:`wk ${last.week}: repeat ${topW}kg, beat the reps (target ${exdef.repMax})`};
+}
+
+/* ----- seeding a new block from a finished one ----- */
+function seedE1(w, r, rpe){
+  const n = r + (10 - rpe);               /* reps to failure, estimated */
+  return n<=1 ? w : w*(1+n/30);            /* a true max single counts at its actual weight */
+}
+function buildSeed(b){
+  const e1 = Object.assign({}, b.seed && b.seed.e1);
+  const acc = Object.assign({}, b.seed && b.seed.acc);
+  b.plan.days.forEach(d=>d.ex.forEach(e=>{
+    for(let wk=1; wk<=N_WEEKS; wk++){
+      const sets = b.log[wk] && b.log[wk][e.id]; if(!sets) continue;
+      const wv = (b.wave && b.wave[wk]) || {};
+      const nm = nameAt(e, wk);
+      if(e.top){
+        sets.forEach((st,i)=>{
+          if(st.w==="" || st.r==="") return;
+          let rpe = parseFloat(st.rpe);
+          if(isNaN(rpe)){ if(i!==0 || wv.deload) return; rpe = wv.rpe || 8; }
+          const v = seedE1(parseFloat(st.w), parseFloat(st.r), rpe);
+          if(v>0 && v>(e1[nm]||0)) e1[nm] = v;
+        });
+      } else {
+        if(wv.deload || wv.test) continue;
+        const done = sets.filter(st=>st.w!=="" && st.r!=="");
+        if(!done.length) continue;
+        const mw = Math.max(...done.map(st=>parseFloat(st.w)||0));
+        if(mw>0) acc[nm] = mw;               /* later weeks overwrite earlier */
+      }
+    }
+  }));
+  return {from:b.name, e1, acc};
+}
+
+/* ----- open on today's session ----- */
+const DOW = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+function localISO(d){ const p=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+function mondayISO(d){
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - ((x.getDay()+6)%7));
+  return localISO(x);
+}
+function sessionIndexForToday(days, now){
+  now = now || new Date();
+  const today = now.getDay();
+  let best = -1, bestDist = 99;
+  days.forEach((d,i)=>{
+    const dw = DOW.indexOf(String(d.key||"").slice(0,3).toUpperCase());
+    if(dw<0) return;
+    const dist = (dw - today + 7) % 7;      /* 0 = today, otherwise the next one coming up */
+    if(dist<bestDist){ bestDist = dist; best = i; }
+  });
+  return best>=0 ? best : 0;
+}
+function lastActiveWeek(b){
+  let last = 1;
+  for(let wk=1; wk<=N_WEEKS; wk++){
+    const L = b.log[wk]; if(!L) continue;
+    if(Object.values(L).some(sets=>sets.some(x=>x.w!=="" && x.r!==""))) last = wk;
+  }
+  return last;
+}
+function dayHasDataIn(b, wk, day){
+  return day.ex.some(e=>{
+    const st = b.log[wk] && b.log[wk][e.id];
+    return st && st.some(x=>x.w!=="" && x.r!=="");
+  });
+}
+/* Which week/session should the app open on? Stay in the week you were last training in;
+   move on only when it's a new calendar week AND today's session is already done in that week
+   (so a missed week gets repeated instead of silently skipped). */
+function openPosition(b, now){
+  now = now || new Date();
+  const day = sessionIndexForToday(b.plan.days, now);
+  let week = (b.ui && b.ui.week) || lastActiveWeek(b);
+  week = Math.min(N_WEEKS, Math.max(1, week));
+  let advanced = false;
+  if(b.ui && b.ui.date){
+    const p = b.ui.date.split("-").map(Number);
+    const then = new Date(p[0], p[1]-1, p[2]);
+    if(mondayISO(then) < mondayISO(now) && week<N_WEEKS && dayHasDataIn(b, week, b.plan.days[day])){
+      week++; advanced = true;
+    }
+  }
+  return {week, day, advanced};
+}
+
+/* Each slot keeps a name timeline: [{from:week, name}] — swaps can apply
+   from a given week onward, leaving earlier weeks historically intact. */
+/* movement identity: a relabel (rename) keeps the same key, so history carries over;
+   a swap starts a new key, so the old movement's numbers don't leak in */
+function moveAt(exdef, wk){
+  const ns = exdef.names;
+  if(!ns || !ns.length) return exdef.name;
+  let k = ns[0].k || ns[0].name;
+  ns.forEach(e=>{ if(e.from<=wk) k = e.k || e.name; });
+  return k;
+}
+function nameAt(exdef, wk){
+  if(!exdef.names || !exdef.names.length) return exdef.name;
+  let n = exdef.names[0].name;
+  exdef.names.forEach(e=>{ if(e.from<=wk) n=e.name; });
+  return n;
+}
+/* rest duration per exercise; null = auto by lift type */
+function restFor(exdef){ return (exdef.rest && exdef.rest>0) ? exdef.rest : (exdef.top ? 210 : 90); }
+/* a set row is complete when its LAST field is in: weight+reps, plus RPE on a top set's first row */
+function rowComplete(exdef, s, i){
+  const needRpe = exdef.top && i===0;
+  return s.w!=="" && s.r!=="" && (!needRpe || (s.rpe!==undefined && s.rpe!==null && s.rpe!==""));
+}
+/* ================= rest timer ================= */
+let timerInt=null, timerEnd=0;
+const pill = document.getElementById("timerpill");
+function startTimer(sec){
+  clearInterval(timerInt);
+  timerEnd = Date.now()+sec*1000;
+  pill.classList.add("show"); pill.classList.remove("done");
+  const tick=()=>{
+    const left = Math.round((timerEnd-Date.now())/1000);
+    if(left<=0){
+      clearInterval(timerInt);
+      pill.textContent="REST DONE — GO"; pill.classList.add("done");
+      try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){}
+      try{
+        const ac = new (window.AudioContext||window.webkitAudioContext)();
+        const o=ac.createOscillator(), g=ac.createGain();
+        o.frequency.value=880; o.connect(g); g.connect(ac.destination);
+        g.gain.setValueAtTime(.25,ac.currentTime);
+        o.start(); o.stop(ac.currentTime+.35);
+      }catch(e){}
+      setTimeout(()=>pill.classList.remove("show"), 4000);
+      return;
+    }
+    pill.textContent = `REST ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")} · tap to skip`;
+  };
+  tick(); timerInt=setInterval(tick,500);
+}
+pill.onclick=()=>{ clearInterval(timerInt); pill.classList.remove("show"); };
+document.getElementById("btnTimer").onclick=()=>{
+  const b=document.getElementById("btnTimer");
+  if(b.dataset.mode==="90"){ b.dataset.mode="210"; b.textContent="⏱ Rest 3:30"; startTimer(90); }
+  else { b.dataset.mode="90"; b.textContent="⏱ Rest 1:30"; startTimer(210); }
+};
+
+/* ================= sheet picker ================= */
+function openSheet(title, sub, items){
+  const bg=document.getElementById("sheetbg"), sh=document.getElementById("sheet");
+  document.getElementById("sheetTitle").textContent=title;
+  document.getElementById("sheetSub").textContent=sub||"";
+  const list=document.getElementById("sheetList"); list.innerHTML="";
+  items.forEach(it=>{
+    const b=document.createElement("button");
+    b.className="sheetitem"+(it.cur?" cur":"")+(it.custom?" custom":"");
+    b.innerHTML=it.label+(it.small?`<small>${it.small}</small>`:"");
+    b.onclick=()=>{ closeSheet(); it.fn(); };
+    list.appendChild(b);
+  });
+  bg.classList.add("open"); sh.classList.add("open");
+}
+function closeSheet(){
+  document.getElementById("sheetbg").classList.remove("open");
+  document.getElementById("sheet").classList.remove("open");
+}
+document.getElementById("sheetbg").onclick=closeSheet;
+/* iOS standalone PWAs silently block native prompt()/confirm() — use sheets instead */
+function promptSheet(title, sub, initial, cb){
+  const list=document.getElementById("sheetList");
+  document.getElementById("sheetTitle").textContent=title;
+  document.getElementById("sheetSub").textContent=sub||"";
+  list.innerHTML="";
+  const wrap=document.createElement("div");
+  wrap.style.cssText="padding:4px 6px 12px";
+  const inp=document.createElement("input");
+  inp.type="text"; inp.value=initial||"";
+  inp.style.cssText="width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:10px;color:var(--text);font:500 1rem 'Barlow';padding:12px";
+  wrap.appendChild(inp);
+  const save=document.createElement("button");
+  save.className="sheetitem cur"; save.textContent="Save";
+  save.onclick=()=>{ const v=inp.value.trim(); closeSheet(); if(v) cb(v); };
+  const cancel=document.createElement("button");
+  cancel.className="sheetitem custom"; cancel.textContent="Cancel";
+  cancel.onclick=closeSheet;
+  list.appendChild(wrap); list.appendChild(save); list.appendChild(cancel);
+  document.getElementById("sheetbg").classList.add("open");
+  document.getElementById("sheet").classList.add("open");
+  setTimeout(()=>inp.focus(), 260);
+}
+function confirmSheet(title, sub, okLabel, fn){
+  openSheet(title, sub, [
+    {label:okLabel, fn},
+    {label:"Cancel", custom:true, fn:()=>{}},
+  ]);
+}
+function swapSheet(exdef){
+  const fam = BANK[exdef.slot] || BANK.other;
+  if(!fam.list.length){
+    const items = Object.keys(BANK).filter(k=>k!=="other").map(k=>({
+      label:BANK[k].label, small:BANK[k].list.slice(0,3).join(" · ")+"…",
+      fn:()=>{ exdef.slot=k; scheduleSave(); swapSheet(exdef); }
+    }));
+    openSheet("Which family is "+exdef.name+"?", "Pick its movement family — then you'll get the swap options.", items);
+    return;
+  }
+  const applySwap = (clean)=>{
+    const curName = nameAt(exdef, curWeek);
+    if(clean===curName) return;
+    if(!exdef.names || !exdef.names.length) exdef.names=[{from:1,name:exdef.name}];
+    const finish = (msg)=>{
+      exdef.names.sort((a,b)=>a.from-b.from);
+      exdef.name = exdef.names[exdef.names.length-1].name;
+      scheduleSave(); renderLog(); toast(msg);
+    };
+    const doOnward = ()=>{
+      /* this week onward: clear this week's and all future entries, set the new name */
+      exdef.names = exdef.names.filter(e=>e.from<curWeek);
+      exdef.names.push({from:curWeek, name:clean});
+      finish("Swapped from wk "+curWeek+" onward — earlier weeks untouched");
+    };
+    const doThisWeek = ()=>{
+      /* just this week: set the new name for this week, revert next week unless a future entry already governs it */
+      exdef.names = exdef.names.filter(e=>e.from!==curWeek);
+      exdef.names.push({from:curWeek, name:clean});
+      if(curWeek < N_WEEKS && !exdef.names.some(e=>e.from===curWeek+1)){
+        exdef.names.push({from:curWeek+1, name:curName});
+      }
+      finish("Swapped for wk "+curWeek+" only — reverts next week");
+    };
+    openSheet('Swap to "'+clean+'"', "Previous weeks are never changed — their exercises and logs stay exactly as trained.", [
+      {label:"Just this week", small:'Week '+curWeek+' only — back to "'+curName+'" from week '+Math.min(curWeek+1,N_WEEKS), fn:doThisWeek},
+      {label:"This week onward", small:'Week '+curWeek+' to the end of the block', fn:doOnward},
+    ]);
+  };
+  const items = fam.list.map(name=>({
+    label:name, cur:name.replace(" ★","")===nameAt(exdef,curWeek),
+    fn:()=>applySwap(name.replace(" ★",""))
+  }));
+  items.push({label:"Custom…", custom:true, fn:()=>{
+    promptSheet("Custom exercise", "", exdef.name, (nm)=>applySwap(nm));
+  }});
+  openSheet("Swap: "+fam.label, "Applies to all weeks; history carries over by default. ★ = loads the muscle at long length.", items);
+}
+function addExSheet(){
+  const items = Object.keys(BANK).filter(k=>k!=="other").map(k=>({
+    label:BANK[k].label, small:BANK[k].list.slice(0,3).join(" · ")+"…",
+    fn:()=>{
+      const sub = BANK[k].list.map(name=>({label:name, fn:()=>{
+        blk().plan.days[curDay].ex.push(ex(uid(), name.replace(" ★",""), 3, 8, 12, {slot:k}));
+        scheduleSave(); renderLog();
+      }}));
+      sub.push({label:"Custom…", custom:true, fn:()=>{
+        promptSheet("Custom exercise", "", "", (nm)=>{
+          blk().plan.days[curDay].ex.push(ex(uid(), nm, 3, 8, 12, {slot:k}));
+          scheduleSave(); renderLog();
+        });
+      }});
+      openSheet(BANK[k].label, "Pick a variation — defaults to 3 × 8–12, edit after.", sub);
+    }
+  }));
+  items.push({label:"Custom exercise…", custom:true, fn:()=>{
+    promptSheet("Custom exercise", "", "", (nm)=>{
+      blk().plan.days[curDay].ex.push(ex(uid(), nm, 3, 8, 12));
+      scheduleSave(); renderLog();
+    });
+  }});
+  openSheet("Add exercise", "Choose a movement family first.", items);
+}
+
+/* ================= log view ================= */
+/* Crunch logic: top lifts untouched; compounds lose ONE set (min 2);
+   isolations run 2 hard sets (where the low-volume evidence applies); per-exercise override wins. */
+const COMPOUND_SLOTS = new Set(["vert-pull","row","sh-press","squat","hinge","glute","quad-2nd","quad-press","flat-press","incline-press"]);
+function crunchModeFor(exdef){
+  if(exdef.top) return "full";
+  const m = exdef.crunch||"auto";
+  if(m!=="auto") return m;
+  return COMPOUND_SLOTS.has(exdef.slot) ? "trim1" : "two";
+}
+function crunchSets(exdef){
+  const m = crunchModeFor(exdef);
+  if(m==="full") return exdef.sets;
+  if(m==="trim1") return Math.max(2, exdef.sets-1);
+  if(m==="two") return Math.min(2, exdef.sets);
+  return 0; /* skip */
+}
+function isCrunch(){ return !!blk().crunch[curWeek+"|"+curDay]; }
+function renderWeekstrip(){
+  const el = document.getElementById("weekstrip"); el.innerHTML="";
+  for(let w=1; w<=N_WEEKS; w++){
+    const wv = wave(w);
+    const b = document.createElement("button");
+    b.className = "wkbtn"+(w===curWeek?" active":"");
+    b.innerHTML = `<small>${wv.deload?"DELOAD":wv.test?"TEST":"WEEK"}</small>${w}`;
+    b.onclick = ()=>{ curWeek=w; renderLog(); };
+    el.appendChild(b);
+  }
+}
+function renderDayTabs(){
+  const el = document.getElementById("daytabs"); el.innerHTML="";
+  blk().plan.days.forEach((day,i)=>{
+    const b = document.createElement("button");
+    b.className = "daybtn"+(i===curDay?" active":"")+(dayHasData(curWeek,day)?" done":"");
+    b.innerHTML = `${day.key}<small>${day.optional?"OPT":"D"+(i+1)}</small>`;
+    b.onclick = ()=>{ curDay=i; renderLog(); };
+    el.appendChild(b);
+  });
+}
+function renderDayEditBar(){
+  const bar = document.getElementById("dayeditbar");
+  bar.classList.toggle("hidden", !editMode);
+  if(!editMode) return;
+  const day = blk().plan.days[curDay];
+  bar.innerHTML = "";
+  const mk = (label,fn,cls="")=>{ const b=document.createElement("button"); b.className="ebtn "+cls; b.textContent=label; b.onclick=fn; bar.appendChild(b); };
+  mk("◀ Move day", ()=>{ const d=blk().plan.days; if(curDay>0){ [d[curDay-1],d[curDay]]=[d[curDay],d[curDay-1]]; curDay--; scheduleSave(); renderLog(); } });
+  mk("Move day ▶", ()=>{ const d=blk().plan.days; if(curDay<d.length-1){ [d[curDay+1],d[curDay]]=[d[curDay],d[curDay+1]]; curDay++; scheduleSave(); renderLog(); } });
+  mk("Rename day", ()=>{
+    promptSheet("Day name", "", day.name, (nm)=>{
+      day.name = nm;
+      promptSheet("Day label", "Short tab label — MON, WED, SUN+ …", day.key, (ky)=>{
+        day.key = ky.toUpperCase().slice(0,4);
+        scheduleSave(); renderLog();
+      });
+    });
+  }, "gold");
+}
+function renderLog(){
+  if(curDay >= blk().plan.days.length) curDay = 0;
+  document.getElementById("hdrTitle").childNodes[0].textContent = blk().name;
+  renderWeekstrip(); renderDayTabs(); renderDayEditBar();
+  document.getElementById("btnAddEx").classList.toggle("hidden", !editMode);
+  const crunch = isCrunch();
+  const cb = document.getElementById("btnCrunch");
+  cb.classList.toggle("on", crunch);
+  cb.textContent = crunch ? "⚡ Crunch mode ON — accessories at 2 sets" : "⚡ Crunch mode";
+
+  const wv = wave(curWeek);
+  const note = document.getElementById("weeknote");
+  note.textContent = (blk().notes && blk().notes[curWeek]) || (wv.deload?"Deload week — everything easy.":wv.test?"Test week.":"");
+  note.className = "note"+(wv.deload?" deload":"");
+
+  const day = blk().plan.days[curDay];
+  const list = document.getElementById("exlist"); list.innerHTML="";
+
+  day.ex.forEach((exdef)=>{
+    const fullSets = exdef.sets;
+    const cMode = crunch ? crunchModeFor(exdef) : "full";
+    const shownSets = crunch ? crunchSets(exdef) : fullSets;
+    if(crunch && shownSets===0 && !editMode){
+      const slim = document.createElement("div");
+      slim.className="ex";
+      slim.innerHTML = `<div class="exhead"><div><div class="exname" style="color:var(--faint)">${exdef.name}</div><div class="exmeta">skipped in crunch mode</div></div><div><span class="badge crunch">⚡ skipped</span></div></div>`;
+      list.appendChild(slim);
+      return;
+    }
+    const sets = getSets(curWeek, exdef.id, fullSets);
+    const last = lastLogged(exdef.id, curWeek, null, exdef);
+    const sug = suggestFor(exdef, curWeek);
+    const card = document.createElement("div");
+    card.className = "ex"+(exdef.top?" top":"");
+
+    let badges = exdef.top ? `<span class="badge top">Top set</span>` : (exdef.legs ? `<span class="badge legs">Legs</span>` : "");
+    if(crunch && !exdef.top){
+      badges = cMode==="trim1" ? `<span class="badge crunch">⚡ −1 set</span>`
+             : cMode==="two"   ? `<span class="badge crunch">⚡ 2 hard sets</span>`
+             : cMode==="skip"  ? `<span class="badge crunch">⚡ skipped</span>`
+             : badges;
+    }
+    const topMeta = exdef.top && wv.reps ? `${1+(fullSets-1)} sets · this week: top of ${wv.reps} @ RPE ${wv.rpe}${wv.bo?`, back-offs ${wv.bo}`:""}` :
+      exdef.top && wv.deload ? `deload — easy 5s` :
+      exdef.top && wv.test ? `work to a max single` : "";
+    const repTxt = exdef.top ? topMeta :
+      (exdef.repMin===exdef.repMax ? `${shownSets} × ${exdef.repMin}` : `${shownSets} × ${exdef.repMin}–${exdef.repMax}`);
+    let html = `<div class="exhead"><div><div class="exname">${nameAt(exdef,curWeek)}</div><div class="exmeta">${repTxt}${exdef.top?" · S1 = top set + RPE":""}</div></div><div>${badges}</div></div>`;
+
+    if(sug) html += `<div class="suggest">→ Suggest <b>${sug.w}kg</b> · ${sug.why}</div>`;
+
+    html += `<div class="sets">`;
+    for(let i=0;i<shownSets;i++){
+      const s = sets[i];
+      const isTS = exdef.top && i===0;
+      const ghost = last && last.sets[i] ? last.sets[i] : null;
+      const gw = ghost && ghost.w!=="" ? ghost.w : (sug && i===0 ? sug.w : "kg");
+      const gr = ghost && ghost.r!=="" ? ghost.r : (isTS && wv.reps ? wv.reps : "reps");
+      const e1 = epley(parseFloat(s.w),parseFloat(s.r));
+      html += `<div class="setrow${isTS?"":" notop"}">
+        <div class="setlabel${isTS?" ts":""}">${isTS?"TOP":"S"+(i+1)}</div>
+        <input type="number" inputmode="decimal" step="0.5" placeholder="${gw}" value="${s.w}" data-e="${exdef.id}" data-s="${i}" data-f="w">
+        <input type="number" inputmode="numeric" placeholder="${gr}" value="${s.r}" data-e="${exdef.id}" data-s="${i}" data-f="r">
+        ${isTS?`<input type="number" inputmode="decimal" step="0.5" class="rpe" placeholder="RPE" value="${s.rpe||""}" data-e="${exdef.id}" data-s="${i}" data-f="rpe">`:""}
+        <div class="e1rm" id="e1-${exdef.id}-${i}">${e1?fmt(e1):""}</div>
+      </div>`;
+    }
+    html += `</div>`;
+
+    if(editMode){
+      html += `<div class="editfields">
+        <div class="efrow"><label>Name</label><input type="text" value="${nameAt(exdef,curWeek).replace(/"/g,'&quot;')}" data-ef="name" data-e="${exdef.id}"></div>
+        <div class="efrow"><label>Sets · reps</label><div class="mini">
+          <input type="number" value="${exdef.sets}" min="1" max="6" data-ef="sets" data-e="${exdef.id}">
+          <span>×</span>
+          <input type="number" value="${exdef.repMin}" min="1" data-ef="repMin" data-e="${exdef.id}">
+          <span>–</span>
+          <input type="number" value="${exdef.repMax}" min="1" data-ef="repMax" data-e="${exdef.id}">
+        </div></div>
+        <div class="togglerow">
+          <label><input type="checkbox" ${exdef.top?"checked":""} data-ef="top" data-e="${exdef.id}"> Top-set lift</label>
+          <label><input type="checkbox" ${exdef.legs?"checked":""} data-ef="legs" data-e="${exdef.id}"> Legs</label>
+          <label><input type="checkbox" ${exdef.track?"checked":""} data-ef="track" data-e="${exdef.id}"> Track</label>
+          <label>+<input type="number" step="2.5" value="${exdef.inc}" style="width:52px;background:var(--surface2);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:4px;text-align:center" data-ef="inc" data-e="${exdef.id}">kg</label>
+          <label>⏱<input type="number" min="10" step="5" value="${exdef.rest??""}" placeholder="${exdef.top?210:90}" style="width:58px;background:var(--surface2);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:4px;text-align:center" data-ef="rest" data-e="${exdef.id}">s</label>
+          <label>⚡<select data-ef="crunch" data-e="${exdef.id}" style="background:var(--surface2);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:4px;font:500 .8rem 'Barlow'">
+            <option value="auto" ${exdef.crunch==="auto"?"selected":""}>Auto</option>
+            <option value="full" ${exdef.crunch==="full"?"selected":""}>Full</option>
+            <option value="trim1" ${exdef.crunch==="trim1"?"selected":""}>−1 set</option>
+            <option value="two" ${exdef.crunch==="two"?"selected":""}>2 sets</option>
+            <option value="skip" ${exdef.crunch==="skip"?"selected":""}>Skip</option>
+          </select></label>
+        </div>
+      </div>
+      <div class="editbar">
+        <button class="ebtn" data-act="up" data-e="${exdef.id}">▲ Up</button>
+        <button class="ebtn" data-act="down" data-e="${exdef.id}">▼ Down</button>
+        <button class="ebtn" data-act="move" data-e="${exdef.id}">Move to day…</button>
+        <button class="ebtn gold" data-act="swap" data-e="${exdef.id}">Swap exercise</button>
+        <button class="ebtn danger" data-act="del" data-e="${exdef.id}">Delete</button>
+      </div>`;
+    }
+    card.innerHTML = html;
+    list.appendChild(card);
+  });
+
+  /* rows already complete (old data) never retrigger the timer */
+  const fired = new Set();
+  day.ex.forEach(xd=>{
+    const ss = getSets(curWeek, xd.id, xd.sets);
+    ss.forEach((s,i)=>{ if(rowComplete(xd,s,i)) fired.add(xd.id+"|"+i); });
+  });
+  const rowTimers = {};
+  list.querySelectorAll("input[data-f]").forEach(inp=>{
+    const id=inp.dataset.e, si=+inp.dataset.s, key=id+"|"+si;
+    const exdef = day.ex.find(x=>x.id===id);
+    const attempt=()=>{
+      if(fired.has(key)) return;
+      const sets = getSets(curWeek,id,exdef.sets);
+      if(rowComplete(exdef, sets[si], si)){
+        fired.add(key);
+        startTimer(restFor(exdef));
+        renderDayTabs();
+      }
+    };
+    inp.addEventListener("input", ()=>{
+      const f=inp.dataset.f;
+      const sets = getSets(curWeek,id,exdef.sets);
+      sets[si][f] = inp.value;
+      blk().ui = {week:curWeek, day:curDay, date:localISO(new Date())};
+      const v = epley(parseFloat(sets[si].w),parseFloat(sets[si].r));
+      const el = document.getElementById(`e1-${id}-${si}`);
+      if(el) el.textContent = v?fmt(v):"";
+      scheduleSave();
+      /* auto-start shortly after the last field of the set is typed — no blur needed */
+      clearTimeout(rowTimers[key]); rowTimers[key]=setTimeout(attempt, 900);
+    });
+    inp.addEventListener("change", attempt);
+    inp.addEventListener("blur", attempt);
+  });
+
+  if(editMode){
+    list.querySelectorAll("[data-ef]").forEach(inp=>{
+      inp.addEventListener("change", ()=>{
+        const exdef = day.ex.find(x=>x.id===inp.dataset.e);
+        const f = inp.dataset.ef;
+        if(f==="top"||f==="legs"||f==="track") exdef[f]=inp.checked;
+        else if(f==="crunch") exdef.crunch = inp.value;
+        else if(f==="rest") exdef.rest = inp.value==="" ? null : Math.max(10, parseInt(inp.value)||0) || null;
+        else if(f==="name"){
+          applyRename(exdef, inp.value.trim());
+          return;
+        }
+        else exdef[f] = Math.max(1, parseFloat(inp.value)||exdef[f]);
+        if(exdef.repMax<exdef.repMin) exdef.repMax=exdef.repMin;
+        scheduleSave();
+        if(f!=="name") renderLog();
+      });
+    });
+    list.querySelectorAll("[data-act]").forEach(btn=>{
+      btn.onclick = ()=>{
+        const id=btn.dataset.e, i=day.ex.findIndex(x=>x.id===id), exdef=day.ex[i];
+        const act=btn.dataset.act;
+        if(act==="up" && i>0){ [day.ex[i-1],day.ex[i]]=[day.ex[i],day.ex[i-1]]; }
+        else if(act==="down" && i<day.ex.length-1){ [day.ex[i+1],day.ex[i]]=[day.ex[i],day.ex[i+1]]; }
+        else if(act==="del"){
+          confirmSheet("Delete "+exdef.name+"?", "Its logged history stays in backups but won't display.", "Delete", ()=>{
+            const j=day.ex.findIndex(x=>x.id===id); if(j>=0) day.ex.splice(j,1);
+            scheduleSave(); renderLog();
+          });
+          return;
+        }
+        else if(act==="swap"){ swapSheet(exdef); return; }
+        else if(act==="move"){
+          const days = blk().plan.days;
+          openSheet("Move "+exdef.name, "Pick the destination day.", days.map((d,di)=>({
+            label:d.key+" — "+d.name, cur:di===curDay,
+            fn:()=>{ if(di===curDay) return; day.ex.splice(i,1); days[di].ex.push(exdef); scheduleSave(); renderLog(); }
+          })));
+          return;
+        }
+        scheduleSave(); renderLog();
+      };
+    });
+  }
+}
+document.getElementById("btnCrunch").onclick = ()=>{
+  const k = curWeek+"|"+curDay;
+  if(blk().crunch[k]) delete blk().crunch[k]; else blk().crunch[k]=true;
+  scheduleSave(); renderLog();
+};
+document.getElementById("btnAddEx").onclick = addExSheet;
+document.getElementById("btnEdit").onclick = ()=>{
+  editMode = !editMode;
+  const b = document.getElementById("btnEdit");
+  b.classList.toggle("on", editMode);
+  b.textContent = editMode ? "Done" : "Edit plan";
+  renderLog();
+};
+
+/* Rename = relabel from a given week onward. Earlier weeks keep their name and numbers.
+   The new segment shares the old movement's key, so ghost values / suggestions carry over. */
+function renameTimeline(exdef, nm, from){
+  const ns = exdef.names && exdef.names.length ? exdef.names : [{from:1, name:exdef.name}];
+  const key = moveAt({names:ns, name:exdef.name}, from);
+  const keep = ns.filter(e=>e.from<from).map(e=>Object.assign({}, e));
+  if(!keep.length && from>1){
+    const f = ns[0];
+    keep.push({from:1, name:f.name, k:f.k||f.name});
+  }
+  keep.push({from, name:nm, k:key});
+  keep.sort((a,b)=>a.from-b.from);
+  exdef.names = keep;
+  exdef.name = keep[keep.length-1].name;
+}
+function applyRename(exdef, nm){
+  const cur = nameAt(exdef, curWeek);
+  if(!nm || nm===cur){ renderLog(); return; }
+  const st = blk().log[curWeek] && blk().log[curWeek][exdef.id];
+  const hasData = !!(st && st.some(x=>x.w!=="" && x.r!==""));
+  const commit = from=>{ renameTimeline(exdef, nm, from); scheduleSave(); renderLog(); };
+  if(hasData && curWeek<N_WEEKS){
+    openSheet("Rename to “"+nm+"”?", "Earlier weeks keep their name and numbers. You've already logged this one this week — where should the new name start?", [
+      {label:"From week "+(curWeek+1)+" onward", small:"This week stays as “"+cur+"”", fn:()=>commit(curWeek+1)},
+      {label:"From this week onward", small:"This week's sets show under the new name", fn:()=>commit(curWeek)},
+      {label:"Cancel", custom:true, fn:()=>renderLog()},
+    ]);
+  } else commit(curWeek);
+}
+
+/* ================= progress ================= */
+function weekBest(b, exId, wk){
+  const s = b.log[wk] && b.log[wk][exId]; if(!s) return 0;
+  let best=0; s.forEach(x=>{ const v=epley(parseFloat(x.w),parseFloat(x.r)); if(v>best)best=v; });
+  return best;
+}
+function blockBestByName(b, name){
+  let best=0;
+  b.plan.days.forEach(d=>d.ex.forEach(e=>{
+    if(e.name!==name) return;
+    for(let w=1;w<=N_WEEKS;w++){ const v=weekBest(b,e.id,w); if(v>best)best=v; }
+  }));
+  return best;
+}
+function renderProgress(){
+  const list = document.getElementById("proglist"); list.innerHTML="";
+  const b = blk();
+  const tracked = [];
+  b.plan.days.forEach(d=>d.ex.forEach(e=>{ if(e.track||e.top) tracked.push(e); }));
+  if(!tracked.length){ list.innerHTML = `<div class="note">No tracked lifts — tick "Track" on any exercise in Edit mode.</div>`; return; }
+  /* ordered blocks for cross-block strip */
+  const allBlocks = Object.values(state.blocks).sort((a,c)=>a.createdAt-c.createdAt);
+  tracked.forEach(exdef=>{
+    const vals=[]; let max=0;
+    for(let w=1;w<=N_WEEKS;w++){ const v=weekBest(b,exdef.id,w); vals.push(v); if(v>max)max=v; }
+    const first = vals.find(v=>v>0)||0;
+    const lastIdx = vals.map((v,i)=>v>0?i:-1).filter(i=>i>=0).pop();
+    const lastV = lastIdx>=0?vals[lastIdx]:0;
+    const delta = (first&&lastV&&lastIdx>vals.indexOf(first))?lastV-first:0;
+    const card = document.createElement("div");
+    card.className="plift";
+    let bars=`<div class="bars">`;
+    vals.forEach((v,i)=>{
+      const wv = (b.wave&&b.wave[i+1])||{};
+      const h=max?Math.max(4,v/max*100):4;
+      const cls=wv.deload?"dl":(v===max&&v>0?"hi":"");
+      bars+=`<div class="barwrap"><div class="bar ${cls}" style="height:${v?h:4}%"></div><div class="barnum">${v?Math.round(v):"·"}</div></div>`;
+    });
+    bars+=`</div>`;
+    /* cross-block trend by exercise NAME */
+    const xs = allBlocks.map(bb=>({name:bb.name, v:blockBestByName(bb, exdef.name)})).filter(x=>x.v>0);
+    let xhtml="";
+    if(xs.length>1){
+      const d = xs[xs.length-1].v - xs[0].v;
+      xhtml = `<div class="xblock">Across blocks: ${xs.map(x=>`${x.name.replace("Block ","B")} ${Math.round(x.v)}`).join(" → ")} <b>(${d>=0?"+":""}${fmt(d)}kg)</b></div>`;
+    }
+    card.innerHTML=`<h3>${exdef.name}</h3><div class="pdelta">${
+      delta>0?`Est 1RM <b>+${fmt(delta)}kg</b> this block`
+      :first?`Est 1RM ${fmt(first)}kg — log more weeks to see the trend`
+      :`Nothing logged yet`
+    }</div>${bars}${xhtml}`;
+    list.appendChild(card);
+  });
+}
+
+/* ================= weigh-in ================= */
+function renderWeight(){
+  const list = document.getElementById("weighlist"); list.innerHTML="";
+  for(let w=1; w<=N_DIET_WEEKS; w++){
+    state.weights[w] = state.weights[w] || ["","","","","","",""];
+    const vals = state.weights[w];
+    const nums = vals.map(parseFloat).filter(v=>!isNaN(v));
+    const avg = nums.length ? nums.reduce((a,b)=>a+b,0)/nums.length : null;
+    let prevAvg=null;
+    if(w>1){ const pv=(state.weights[w-1]||[]).map(parseFloat).filter(v=>!isNaN(v)); if(pv.length) prevAvg=pv.reduce((a,b)=>a+b,0)/pv.length; }
+    const delta = (avg!==null&&prevAvg!==null)?avg-prevAvg:null;
+    let action="",cls="";
+    if(delta!==null){
+      if(delta<0.15){action="Flat — add ~200 kcal if this is the 2nd–3rd flat week";cls="add";}
+      else if(delta>0.55){action="Gaining fast — pull back ~150 kcal";cls="cut";}
+      else{action="On track — change nothing";cls="ok";}
+    }
+    const row=document.createElement("div");
+    row.className="wrow";
+    row.innerHTML=`<div class="whead"><span>Wk ${w}</span><span class="wavg">${avg!==null?fmt(avg)+" kg":""}${delta!==null?` <span style="color:var(--faint)">(${delta>=0?"+":""}${fmt(delta)})</span>`:""}</span></div>
+      <div class="wdays">${vals.map((v,i)=>`<input type="number" inputmode="decimal" step="0.1" value="${v}" data-w="${w}" data-d="${i}" placeholder="·">`).join("")}</div>
+      ${action?`<div class="waction ${cls}">${action}</div>`:""}`;
+    list.appendChild(row);
+  }
+  list.querySelectorAll("input").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      state.weights[inp.dataset.w][+inp.dataset.d]=inp.value;
+      scheduleSave(); renderWeight();
+    });
+  });
+}
+
+/* ================= blocks & data ================= */
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),1800);
+}
+function renderBlocks(){
+  const list = document.getElementById("blocklist"); list.innerHTML="";
+  const blocks = Object.values(state.blocks).sort((a,b)=>b.createdAt-a.createdAt);
+  blocks.forEach(b=>{
+    const weeks = Object.keys(b.log).filter(wk=>Object.values(b.log[wk]||{}).some(sets=>sets.some(s=>s.w!==""&&s.r!==""))).length;
+    const card = document.createElement("div");
+    card.className = "blockcard"+(b.id===state.activeBlockId?" active":"");
+    card.innerHTML = `<div><div class="bn">${b.name}</div><div class="bs">${weeks} week${weeks===1?"":"s"} logged · ${b.status}${b.id===state.activeBlockId?" · viewing":""}</div></div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="ebtn" data-rn="1">✎</button>
+        <button class="ebtn danger" data-del="1">🗑</button>
+        <span class="badge ${b.id===state.activeBlockId?"top":"crunch"}">${b.id===state.activeBlockId?"Active":"Open"}</span>
+      </div>`;
+    card.onclick = ()=>{
+      state.activeBlockId = b.id;
+      const pos = openPosition(b); curWeek=pos.week; curDay=pos.day;
+      scheduleSave(); renderBlocks(); renderLog(); toast("Switched to "+b.name);
+    };
+    card.querySelector("[data-rn]").onclick = (ev)=>{
+      ev.stopPropagation();
+      promptSheet("Rename block", "", b.name, (v)=>{ b.name=v; scheduleSave(); renderBlocks(); renderLog(); });
+    };
+    card.querySelector("[data-del]").onclick = (ev)=>{
+      ev.stopPropagation();
+      if(Object.keys(state.blocks).length<=1){ toast("Can't delete the only block — start a new one first"); return; }
+      confirmSheet("Delete "+b.name+"?", "Its plan and ALL its logged sets are permanently removed from this device. Exported backups keep a copy.", "Delete block", ()=>{
+        delete state.blocks[b.id];
+        if(state.activeBlockId===b.id){
+          const rest = Object.values(state.blocks).sort((x,y)=>y.createdAt-x.createdAt);
+          state.activeBlockId = rest[0].id;
+          const pos = openPosition(rest[0]); curWeek=pos.week; curDay=pos.day;
+        }
+        scheduleSave(); renderBlocks(); renderLog(); toast(b.name+" deleted");
+      });
+    };
+    list.appendChild(card);
+  });
+}
+document.getElementById("btnFinishBlock").onclick = ()=>{
+  const b = blk();
+  confirmSheet("Finish "+b.name+"?", "Archived with its logs and best lifts — you can still open it anytime.", "Finish block", ()=>{
+  b.status="archived"; b.finishedAt=Date.now();
+  b.testResults = {};
+  b.plan.days.forEach(d=>d.ex.forEach(e=>{
+    if(e.top||e.track){ const v=Math.max(...Array.from({length:N_WEEKS},(_,i)=>weekBest(b,e.id,i+1))); if(v>0) b.testResults[e.name]=fmt(v); }
+  }));
+  scheduleSave(); renderBlocks(); toast(b.name+" archived");
+  });
+};
+function nextBlockName(){
+  const words=["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"];
+  const names = Object.values(state.blocks).map(b=>b.name);
+  let hi = -1;
+  names.forEach(n=>{
+    const m = /^Block (.+)$/.exec(n); if(!m) return;
+    let i = words.indexOf(m[1]);
+    if(i<0 && /^\d+$/.test(m[1])) i = parseInt(m[1],10)-1;
+    if(i>hi) hi = i;
+  });
+  const taken = new Set(names);
+  for(let i=hi+1; i<hi+60; i++){
+    const nm = "Block "+(words[i]||String(i+1));
+    if(!taken.has(nm)) return nm;
+  }
+  return "Block "+Date.now();
+}
+document.getElementById("btnNewBlock").onclick = ()=>{
+  templateSheet("Start a new block", true, (tpl)=>{
+    const src = blk();
+    src.status="archived";
+    const c = tpl ? templateContent(tpl) : {plan:src.plan, wave:src.wave, notes:src.notes};
+    const seed = buildSeed(src);
+    const b = newBlock(nextBlockName(), c.plan, c.wave, c.notes, seed);
+    state.blocks[b.id]=b; state.activeBlockId=b.id; curWeek=1; curDay=sessionIndexForToday(b.plan.days);
+    Object.values(state.blocks).forEach(x=>hydratePlan(x.plan));
+    scheduleSave(); renderBlocks(); renderLog();
+    toast(b.name+" started"+(tpl?" — "+tpl.title:" — plan carried over"));
+  });
+};
+document.getElementById("btnExport").onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,1)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="powerbuilding-backup.json"; a.click();
+  toast("Backup downloaded");
+};
+document.getElementById("btnImport").onclick=()=>document.getElementById("fileImport").click();
+document.getElementById("fileImport").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      if(data.ver===3 && data.blocks){ state=data; }
+      else if(data.plan && data.log){ /* v2-style backup → wrap as a block */
+        const b=newBlock("Imported block", data.plan, DEFAULT_WAVE, DEFAULT_NOTES);
+        b.log=data.log; state.blocks[b.id]=b; state.activeBlockId=b.id;
+        if(data.weights) state.weights=data.weights;
+      } else throw 0;
+      Object.values(state.blocks).forEach(b=>hydratePlan(b.plan));
+      scheduleSave(); renderBlocks(); renderLog(); toast("Backup restored");
+    }catch(err){ toast("That file isn't a valid backup"); }
+  };
+  r.readAsText(f);
+});
+document.getElementById("btnReset").onclick=()=>{
+  confirmSheet("Erase all logs in "+blk().name+"?", "Other blocks and weigh-ins are untouched.", "Erase logs", ()=>{
+    blk().log={}; blk().crunch={};
+    scheduleSave(); renderLog(); toast("Logs erased");
+  });
+};
+
+/* ================= nav ================= */
+document.querySelectorAll("nav button").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    ["log","progress","weight","blocks"].forEach(v=>{
+      document.getElementById("view-"+v).classList.toggle("hidden",v!==b.dataset.view);
+    });
+    if(b.dataset.view==="progress")renderProgress();
+    if(b.dataset.view==="weight")renderWeight();
+    if(b.dataset.view==="blocks")renderBlocks();
+  };
+});
+
+/* ================= service worker / update flow ================= */
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    const show = sw=>{
+      const up=document.getElementById("updatepill");
+      up.classList.add("show");
+      up.onclick=()=>{ sw.postMessage("skipWaiting"); };
+    };
+    if(reg.waiting) show(reg.waiting);
+    reg.addEventListener("updatefound", ()=>{
+      const nw=reg.installing;
+      nw && nw.addEventListener("statechange", ()=>{
+        if(nw.state==="installed" && navigator.serviceWorker.controller) show(nw);
+      });
+    });
+  }).catch(()=>{});
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange", ()=>{
+    if(reloaded) return; reloaded=true; location.reload();
+  });
+}
+
+/* ================= boot ================= */
+(async()=>{
+  const saved = await store.get("pb:v3");
+  if(saved && saved.ver===3 && saved.blocks && saved.activeBlockId){ state=saved; }
+  else{ await migrate(); }
+  if(!state.blocks[state.activeBlockId]) state.activeBlockId = Object.keys(state.blocks)[0];
+  Object.values(state.blocks).forEach(b=>{ hydratePlan(b.plan); if(!b.crunch) b.crunch={}; });
+  const fresh = state._fresh; delete state._fresh;
+  const pos = openPosition(blk()); curWeek = pos.week; curDay = pos.day;
+  scheduleSave();
+  renderLog();
+  if(pos.advanced) toast("New week — opened Week "+pos.week);
+  if(fresh){
+    setTimeout(()=>templateSheet("Choose your training plan", false, (tpl)=>{
+      if(!tpl) return;
+      const c = templateContent(tpl);
+      const b = blk();
+      b.plan = JSON.parse(JSON.stringify(c.plan));
+      b.wave = JSON.parse(JSON.stringify(c.wave));
+      b.notes = JSON.parse(JSON.stringify(c.notes));
+      hydratePlan(b.plan);
+      curWeek = 1; curDay = sessionIndexForToday(b.plan.days);
+      scheduleSave(); renderLog(); toast(tpl.title+" loaded");
+    }), 400);
+  }
+})();
+</script>
+</body>
+</html>
